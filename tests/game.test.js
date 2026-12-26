@@ -6,7 +6,7 @@ const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
 const logic = script.slice(script.indexOf('/* ---- Tiles:'), script.indexOf('/* ---- Game state'));
 const G = new Function('performance', logic + ';return{BOARDS,jboard,wboard,dealFor,jdeal,rngOf,mk,SEEDS,solver,DAYS,DSEED,CSEED,WSEED,WEEK1}')(performance);
 
-const isFree = (s, on, i) => !s[i].up.some(j => on[j]) && (!s[i].l.some(j => on[j]) || !s[i].r.some(j => on[j]));
+const isFree = (s, on, i) => !s[i].up.some(j => on[j]) && !(s[i].ice && s[i].ice.every(j => on[j])) && (!s[i].l.some(j => on[j]) || !s[i].r.some(j => on[j]));
 
 test('the script has no syntax errors', () => { new vm.Script(script); });
 
@@ -18,7 +18,7 @@ test('nothing loads from the internet', () => {
 
 test('every journey deal can be cleared, twists included', () => {
   let deals = 0;
-  for (let n = 1; n <= 60; n++) for (const seed of G.SEEDS[n - 1]) {
+  for (let n = 1; n <= 120; n++) for (const seed of G.SEEDS[n - 1]) {
     const { o, s } = G.jdeal(n, G.rngOf('j' + n + ':' + seed)), on = new Uint8Array(s.length).fill(1);
     for (const pair of o.ord) {
       for (const i of pair) assert.ok(on[i] && isFree(s, on, i), `board ${n}, deal ${seed}`);
@@ -27,7 +27,7 @@ test('every journey deal can be cleared, twists included', () => {
     }
     assert.ok(!on.some(Boolean)); deals++;
   }
-  assert.strictEqual(deals, 360);
+  assert.strictEqual(deals, 720);
 });
 
 const clears = (b, r) => {
@@ -53,7 +53,7 @@ test('every daily, classic and weekly deal can be cleared', () => {
 
 test('every board has an even number of tiles and nothing floating', () => {
   const weeks = Array.from({ length: 60 }, (_, i) => G.wboard(new Date(Date.UTC(2026, 11, 21 + 7 * i)).toISOString().slice(0, 10)));
-  for (const b of [...G.BOARDS, ...Array.from({ length: 60 }, (_, i) => G.jboard(i + 1)), ...weeks]) {
+  for (const b of [...G.BOARDS, ...Array.from({ length: 120 }, (_, i) => G.jboard(i + 1)), ...weeks]) {
     assert.strictEqual(b.s.length % 2, 0, b.name);
     for (const t of b.s) if (t.z) assert.ok(b.s.some(u => u.z === t.z - 1 && Math.abs(u.x - t.x) < 1 && Math.abs(u.y - t.y) < 1), b.name);
   }

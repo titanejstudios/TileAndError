@@ -73,7 +73,7 @@ class GameTest {
         js("document.querySelector('#boards').click()")
         waitFor("the menu", "document.querySelector('#menu').open")
         Thread.sleep(700)
-        assertTrue(js("document.querySelector('#view').innerText").contains("Board 2 of 60"))
+        assertTrue(js("document.querySelector('#view').innerText").contains("Level 2: Plum Branch"))
         picture("4-menu")
 
         // Back: from a page in the menu to the menu, then to the game, then out.
@@ -101,6 +101,22 @@ class GameTest {
     }
 
     @Test
+    fun keepsPlayersApart() {
+        js("document.querySelector('#tip button').click()")
+        js("document.querySelector('#boards').click();document.querySelector('[data-go=people]').click()")
+        js("document.querySelector('#pnew').value='Sam';document.querySelector('[data-do=join]').click()")
+        waitFor("Sam's lesson", "document.querySelector('#left').innerText==='Lesson'")
+        val saved = Progress.prefs(context)
+        assertEquals("1", saved.getString("who", ""))
+        assertTrue(saved.getString("people", "")!!.contains("Sam"))
+        // A new phone, restored from backup, still knows who was playing.
+        reloadEmpty()
+        waitFor("the menu to name Sam", "(document.querySelector('#menu').open||document.querySelector('#boards').click(),document.querySelector('#view').innerText.includes('Playing as Sam'))")
+        Thread.sleep(500)
+        picture("7-players")
+    }
+
+    @Test
     fun reminderTimes() {
         val noon = ZonedDateTime.parse("2026-12-26T12:00:00Z")
         assertEquals(ZonedDateTime.parse("2026-12-26T19:00:00Z"), Reminder.next(noon, LocalTime.of(19, 0)))
@@ -110,6 +126,9 @@ class GameTest {
         Progress.prefs(context).edit().putString("rec", "{\"days\":{\"2026-12-26\":1}}").commit()
         assertTrue(Progress.dailyDone(context, day))
         assertFalse(Progress.dailyDone(context, day.plusDays(1)))
+        // Someone else is playing, and hasn't done theirs.
+        Progress.prefs(context).edit().putString("who", "1").commit()
+        assertFalse(Progress.dailyDone(context, day))
     }
 
     /** Empties the page's own storage and starts it again. The page saves as it closes, so that is stopped first. */

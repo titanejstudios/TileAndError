@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tile & Error</title>
-<meta name="claude:search" content="Tile & Error is a traditional mahjong solitaire game with no adverts, lives or coins. The player matches pairs of large tiles to clear stacked boards: a 60-board journey in five chapters, six classic boards and a daily board with a calendar. Journey boards add golden pairs, face-down and locked tiles, dragon boards and painted scrolls to uncover. It has family challenges, a big board of the week, an endless zen mode, a guided lesson, unlimited hints, undo and shuffles, expert mode, stats, and tile sets and tables. Also known as: mahjong solitaire, Shanghai, tile matching puzzle, like Vita Mahjong.">
+<meta name="claude:search" content="Tile & Error is a traditional mahjong solitaire game with no adverts, lives or coins. The player matches pairs of large tiles to clear stacked boards: a 60-board journey in five chapters, six classic boards and a daily board with a calendar. Its 120 journey boards add golden pairs, frozen, dark and locked tiles, and painted scrolls to uncover. It has family challenges, a big board of the week, an endless zen mode, a guided lesson, unlimited hints, undo and shuffles, expert mode, stats, and tile sets and tables. Also known as: mahjong solitaire, Shanghai, tile matching puzzle, like Vita Mahjong.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /* Fonts are bundled so the game never needs the internet. All are SIL Open Font License (see fonts/README.txt) */
@@ -14,8 +14,8 @@
 @font-face{font-family:"Noto Serif TC";font-weight:700;src:url(fonts/noto-serif-tc-tiles.woff2) format("woff2")}
 /* A mahjong table: jade felt, ivory tiles with bamboo backs, lacquer red for action */
 :root{color-scheme:light dark;--tr:#c0272d;--tg:#1f7a3d;--tb:#1f55a5;--ti:#1c2430;--ts:#5b4630;--on:#fff;--card:light-dark(#fff,#143f30);--ink:light-dark(#182a22,#f1f7f3);--soft:light-dark(#4d6157,#b7cdc2);--line:light-dark(#d5e1da,#2c5f4b);--red:#b8232a;--side:#d19a2e;--display:Marcellus,Georgia,serif}
-body{--c:#1d6b50;--cloth:light-dark(var(--c),color-mix(in srgb,var(--c),#000 45%));--glow:color-mix(in srgb,var(--cloth),#fff 13%);--deep:color-mix(in srgb,var(--cloth),#000 38%)}
-[data-table=rosewood]{--c:#6b3024}[data-table=midnight]{--c:#1d3263}[data-table=summer]{--c:#0f6c78}[data-table=autumn]{--c:#8f4a1c}[data-table=winter]{--c:#41648c}[data-table=dragon]{--c:#7c1f2b}
+body{--c:#1d6b50}body,[data-table]{--cloth:light-dark(var(--c),color-mix(in srgb,var(--c),#000 45%));--glow:color-mix(in srgb,var(--cloth),#fff 13%);--deep:color-mix(in srgb,var(--cloth),#000 38%)}
+[data-table=rosewood]{--c:#6b3024}[data-table=midnight]{--c:#1d3263}[data-table=summer]{--c:#0f6c78}[data-table=autumn]{--c:#8f4a1c}[data-table=winter]{--c:#41648c}[data-table=dragon]{--c:#7c1f2b}[data-table=mountain]{--c:#4d5f6c}[data-table=river]{--c:#17618f}[data-table=lantern]{--c:#592a66}[data-table=silk]{--c:#8f6120}[data-table=palace]{--c:#3d2f78}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -57,6 +57,13 @@ svg .pl{font-family:Cabin,"Gill Sans",sans-serif;font-weight:700;text-anchor:mid
 .t.t.t.down{background:repeating-linear-gradient(45deg,#ffffff14 0 5px,#0000 5px 10px),linear-gradient(135deg,#2f8a68,#1c5f47)}.t.down svg{visibility:hidden}.dim .t.down::after{background:none;inset:12%;border:2px solid #ffffff59}
 .t.flip{animation:flip .4s}@keyframes flip{0%{transform:scaleX(.05)}}
 .t.lock::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1;background:radial-gradient(circle at 50% 50%,#d9a52c 0 15%,#6b4a08 15% 18%,#0000 18.500%),repeating-linear-gradient(52deg,#0000 0 44%,#3d434b 44% 46%,#aeb6c0 46% 54%,#3d434b 54% 56%,#0000 56% 100%),linear-gradient(-52deg,#0000 0 44%,#3d434b 44% 46%,#aeb6c0 46% 54%,#3d434b 54% 56%,#0000 56%)}
+.t.ice::before{content:"";position:absolute;inset:-1px;border-radius:inherit;z-index:1;background:linear-gradient(115deg,#0000 47%,#fffc 48% 50%,#0000 51%),linear-gradient(62deg,#0000 30%,#fffa 31% 32.5%,#0000 33.5%),linear-gradient(20deg,#0000 66%,#fffa 67% 68.5%,#0000 69.5%),linear-gradient(150deg,#e6f8ffd9,#7cc8efc4 55%,#bfeaffd6);box-shadow:inset 0 0 0 2px #e9faff,inset 0 0 calc(var(--w)*.2) #4fb0e0}
+.t.thaw{animation:thaw .5s}@keyframes thaw{0%{filter:brightness(1.6)}40%{transform:scale(1.07)}}
+.t.t.t.dark{background:radial-gradient(circle at 50% 40%,#39415c,#1b2033);box-shadow:inset 0 0 0 1px #55608a,calc(var(--w)*.05) calc(var(--w)*.05) 0 #12162a,calc(var(--w)*.1) calc(var(--w)*.1) 0 #6b5a2e,calc(var(--w)*.17) calc(var(--w)*.19) 3px #0006}.t.dark svg{visibility:hidden}.dim .t.dark::after{background:none}
+.t.lit{animation:lit .9s}@keyframes lit{0%{filter:brightness(.2)}50%{filter:brightness(1.5) sepia(.5)}}
+.t.gust{animation:gust .55s}@keyframes gust{0%{transform:translate(-14px,-6px) rotate(-14deg);opacity:.2}60%{transform:translate(5px,2px) rotate(5deg)}}
+.seals{display:flex;justify-content:center;gap:14px;text-align:center;font-size:14px;line-height:1.2}.seals div{width:92px}.seals i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 5px;border-radius:9px;border:2px dashed var(--line);color:var(--soft);font:normal 26px/1 "Noto Serif TC",serif}.seals .on i{background:var(--red);border:2px solid var(--red);color:#fff;transform:rotate(-4deg)}
+.dots{display:inline-flex;gap:4px;vertical-align:-1px}.dots i{width:11px;height:11px;border-radius:3px;border:1.5px solid var(--soft)}.dots .on{background:var(--red);border-color:var(--red)}
 .t.gold:not(.sel){box-shadow:inset 0 0 0 4px #f2b01e,0 0 calc(var(--w)*.35) calc(var(--w)*.1) #ffd34d,calc(var(--w)*.1) calc(var(--w)*.1) 0 var(--side)}
 .t.gold::after{content:attr(data-g);position:absolute;right:-6%;top:-6%;width:26px;height:26px;border-radius:50%;background:#b8232a;color:#fff;font:700 15px/26px Cabin,sans-serif;text-align:center;z-index:2}
 .runs{position:absolute;z-index:90002;transform:translate(-50%,-50%);font:calc(16px + var(--r)*2px)/1 var(--display);color:#fff;text-shadow:0 2px 0 #0008,0 0 12px #000a;white-space:nowrap;pointer-events:none;animation:runs 1s forwards}@keyframes runs{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%)}}
@@ -131,20 +138,24 @@ textarea{width:100%;min-height:110px;font:16px/1.4 ui-monospace,monospace;paddin
 h3{font-size:22px}
 label{display:flex;align-items:center;justify-content:space-between;min-height:46px;font-weight:600;border-top:1px solid var(--line)}
 input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--red)}
-#end{text-align:center}#epic .scr{width:min(180px,34vh)}#epic svg:not(.scr){width:100px;height:130px;background:#fffdf4;border-radius:14px;box-shadow:inset 0 0 0 1px #d8c9a0,8px 8px 0 var(--side)}
+#end{text-align:center}#epic .scr{width:min(160px,27vh)}#epic svg:not(.scr){width:100px;height:130px;background:#fffdf4;border-radius:14px;box-shadow:inset 0 0 0 1px #d8c9a0,8px 8px 0 var(--side)}
 </style>
 <dialog id="menu" aria-labelledby="mh"><div class="in"><div class="top"><button class="btn" id="back">Back</button><h2 id="mh">Menu</h2><button class="btn" id="close">Close</button></div><div id="view" style="display:grid;gap:16px"></div></div></dialog>
-<dialog id="end" aria-labelledby="eh"><div class="in"><div id="epic" aria-hidden="true"></div><h2 id="eh"></h2><p id="et"></p><p id="es" class="soft"></p><div class="row" id="eb"></div></div></dialog>
+<dialog id="end" aria-labelledby="eh"><div class="in"><div id="epic" aria-hidden="true"></div><h2 id="eh"></h2><p id="et"></p><div id="seals" class="seals"></div><p id="es" class="soft"></p><div class="row" id="eb"></div></div></dialog>
 
 <script>
 {
 const $=i=>document.getElementById(i), pick=a=>a[Math.random()*a.length|0];
 /* The Android app's side of things (see GameBridge.kt). Undefined in a browser */
 const app=window.TileApp;
-const kept=k=>k==='rec'||k==='opt';
 /* Progress and settings are also handed to the app, which Google's backup includes */
-const store={get(k){let v=null;try{v=localStorage.getItem('tae:'+k)}catch{}try{return JSON.parse(v??(app&&kept(k)?app.load(k)||null:null))}catch{return null}},
-  set(k,v){const t=JSON.stringify(v);try{localStorage.setItem('tae:'+k,t)}catch{}if(app&&kept(k))app.save(k,t)},del(k){try{localStorage.removeItem('tae:'+k)}catch{}}};
+const kept=k=>/^(p\d+:)?(rec|opt)$|^(people|who)$/.test(k);
+/* Each person has their own progress and settings. The first uses the original keys, so nothing moved when people were added */
+const bare={get(k){let v=null;try{v=localStorage.getItem('tae:'+k)}catch{}try{return JSON.parse(v??(app&&kept(k)?app.load(k)||null:null))}catch{return null}},
+  set(k,v){const t=JSON.stringify(v);try{localStorage.setItem('tae:'+k,t)}catch{}if(app&&kept(k))app.save(k,t)},del(k){try{localStorage.removeItem('tae:'+k)}catch{}if(app&&kept(k))app.save(k,'')}};
+let people=bare.get('people'),who=bare.get('who')||0;if(!Array.isArray(people)||!people.length)people=[{id:0,name:''}];people=people.filter(p=>p&&Number.isInteger(p.id));if(!people.some(p=>p.id===who))who=people[0].id;
+const pre=(id=who)=>id?'p'+id+':':'';
+const store={get:k=>bare.get(pre()+k),set:(k,v)=>bare.set(pre()+k,v),del:k=>bare.del(pre()+k)};
 
 /* ---- Tiles: drawn on a 60 x 78 face, with a plain number or letter in the corner ---- */
 const RED='var(--tr)',GRN='var(--tg)',BLU='var(--tb)',INK='var(--ti)';
@@ -159,6 +170,7 @@ const mark=(t,h)=>ix(t)+art(`<g transform="translate(7 9) scale(.86)">${h}</g>`)
 const makePics=()=>({
  E:['East wind',ix('E')+art(han('東',32,58,44,INK))],S:['South wind',ix('S')+art(han('南',32,58,44,INK))],W:['West wind',ix('W')+art(han('西',32,58,44,INK))],N:['North wind',ix('N')+art(han('北',32,58,44,INK))],
  red:['Red dragon',han('中',30,58,50,RED)],green:['Green dragon',han('發',30,58,50,GRN)],white:['White dragon',`<rect x="11" y="13" width="38" height="52" rx="3" fill="none" stroke="${BLU}" stroke-width="5"/><rect x="18" y="20" width="24" height="38" rx="1" fill="none" stroke="${BLU}" stroke-width="2"/>`],
+ lamp:['Lantern',`<circle cx="30" cy="38" r="27" fill="#ffd34d" opacity=".45"/><path d="M30 6v10M30 60v12M25 60v9M35 60v9" stroke="#c9952c" stroke-width="3" stroke-linecap="round"/><ellipse cx="30" cy="38" rx="20" ry="19" fill="#d8322f"/><path d="M20 21Q12 38 20 55M40 21Q48 38 40 55M30 19v38" stroke="#ffb53c" stroke-width="2.500" fill="none"/><path d="M20 15h20v6H20zM20 55h20v6H20z" fill="#e0ac3a"/>`],
  key:['Key',`<circle cx="30" cy="24" r="12" fill="none" stroke="#d39a1c" stroke-width="7"/><path d="M30 36v32M30 66h13M30 54h10" stroke="#d39a1c" stroke-width="7" stroke-linecap="round"/><path d="M22 18q3-5 8-5M28 40v20" stroke="#ffe49a" stroke-width="2.500" fill="none" stroke-linecap="round"/>`],
  plum:['Plum blossom',mark('Fl',stem('M8 70C20 60 24 50 50 42')+petals(5,29,31,10,9,7.5,'#e0567f',['#ffd34d',4.5])+petals(5,45,58,5,5,4,'#ee8fac',['#ffd34d',2.5]))],
  orchid:['Orchid',mark('Fl',stem('M30 74V40')+leaf(19,62,40,15)+leaf(42,62,-40,15)+petals(5,30,28,12,11,5,'#8d4fc2',['#ffd34d',5]))],
@@ -178,7 +190,7 @@ const SUITS={
  dot:['dots',n=>DOTS[n].map(([x,y],i)=>dot(n===1?33:36+x*13,n===1?43:13+y*52,DR[n],n===1?RED:[GRN,BLU,RED][(n===7&&i<3)||n===3?i%3:n===5&&i===2||n===9&&i%3===1?2:n===6&&i<2||n===4&&i%3===0||n===2&&!i?0:1])).join('')],
  bam:['bamboo',n=>n===1?bird:n===5?[[25,0],[47,0],[25,1],[47,1]].map(([x,r])=>stick(x,10+r*31,27,r?BLU:GRN)).join('')+stick(36,25,27,RED):BAM[n].map(([c,r],k,a)=>{const h=a.length===2?27:18;return Array.from({length:c},(_,i)=>stick(36+(i-(c-1)/2)*(c===4?10:12.5),10+k*(h+4),h,r?RED:k%2?BLU:GRN)).join('')}).join('')],
  man:['characters',n=>han(HAN[n-1],35,37,30,INK)+han('萬',35,70,30,RED)]};
-const HON=Object.keys(PICS).filter(k=>k!=='key'),DRAG=['red','green','white'],FACES=[...HON];
+const HON=Object.keys(PICS).filter(k=>k!=='key'&&k!=='lamp'),WINDS=['E','S','W','N'],DRAG=['red','green','white'],FACES=[...HON];
 for(const s in SUITS)for(let n=1;n<10;n++)FACES.push(s+n);
 const wrap=h=>`<svg viewBox="0 0 60 78" aria-hidden="true">${h}</svg>`;
 const PC={dot:BLU,bam:GRN,man:RED},WIND={E:'East',S:'South',W:'West',N:'North'},pl=(t,y,z,c)=>`<text class="pl" x="30" y="${y}" font-size="${z}" fill="${c}">${t}</text>`;
@@ -213,17 +225,25 @@ const xs=r=>typeof r=='number'?Array.from({length:r},(_,k)=>k-(r-1)/2):r;
 for(const b of BOARDS){b.s=[];b.L.forEach(([y0,rows],l)=>rows.forEach((r,i)=>xs(r).forEach(x=>b.s.push({x,y:y0+i,z:(ZED[b.id]||[])[l]??l}))));prep(b)}
 
 /* ---- The journey: 60 boards. Each is a ground shape (rows of centred tiles) and a way of stacking on it ---- */
-const Q=[-2,-1,1,2],SH={
+const Q=[-2,-1,1,2],O3=[-3,0,3],O4=[-3,-1,1,3],O6=[-3,-2,-1,1,2,3],SH={
  s1:[3,5,5,3],s2:[4,4,4,4],s3:[1,3,5,3,1],s4:[2,4,6,4,2],s5:[5,3,3,5],s6:[1,3,5,5],s7:[T,5,5,T],s8:[5,Q,Q,5],s9:[3,4,5,4,3],s10:[6,6,6],s11:[4,6,6,4],s12:[3,5,3,5,3],
- kite:[1,3,5,7,7,5,3,1],moon:[3,5,7,7,7,5,3],block:rep(7,7),tall:rep(8,6),waist:[7,7,5,3,3,5,7,7],cross:[3,3,7,7,7,3,3],ring:[5,7,E,E,E,7,5],pagoda:[1,3,5,3,5,7,5,7],fan:[7,7,7,5,5,3,1],lantern:[1,3,5,5,5,5,3,1],wings:[E,7,7,3,7,7,E],gate:[7,7,E,E,E,E,E],peak:[1,3,3,5,5,7,7],brick:[6,7,6,7,6,7,6],twin:rep(8,C),isles:[5,5,[],7,7,[],5,5],boat:[1,3,5,1,7,7,5],wall:[[-3,-1,1,3],7,7,7,7,7],bridge:[7,7,7,E,E],drum:[5,7,7,7,7,5],cloud:[3,5,7,5,7,5,3],aitch:[E,E,7,7,7,E,E]};
+ kite:[1,3,5,7,7,5,3,1],moon:[3,5,7,7,7,5,3],block:rep(7,7),tall:rep(8,6),waist:[7,7,5,3,3,5,7,7],cross:[3,3,7,7,7,3,3],ring:[5,7,E,E,E,7,5],pagoda:[1,3,5,3,5,7,5,7],fan:[7,7,7,5,5,3,1],lantern:[1,3,5,5,5,5,3,1],wings:[E,7,7,3,7,7,E],gate:[7,7,E,E,E,E,E],peak:[1,3,3,5,5,7,7],brick:[6,7,6,7,6,7,6],twin:rep(8,C),isles:[5,5,[],7,7,[],5,5],boat:[1,3,5,1,7,7,5],wall:[[-3,-1,1,3],7,7,7,7,7],bridge:[7,7,7,E,E],drum:[5,7,7,7,7,5],cloud:[3,5,7,5,7,5,3],aitch:[E,E,7,7,7,E,E],
+ crown:[[-3,0,3],[-3,-2,0,2,3],7,7,7,5],vase:[3,1,3,5,7,7,5,3],ladder:[7,[-3,3],7,[-3,3],7,[-3,3],7],anchor:[1,3,1,1,[-3,0,3],7,5],hut:[1,3,5,7,5,5,5],comb:[7,O4,O4,7,O4,O4,7],star:[1,3,7,5,5,7,E],window:[7,O3,O3,7,O3,O3,7],
+ pillars:[7,O3,O3,O3,O3,O3,7],cup:[E,E,7,7,5,3,5],arrow:[1,3,5,7,3,3,3],bow:[E,O6,7,3,5,7],knot:[3,7,[-3,-2,0,2,3],7,7,3],dune:[T,O6,7,7,7],spindle:[3,3,5,7,7,5,3,3],stairs:[1,3,3,5,5,7,7,7],nest:[7,E,E,7,E,E,7],bar:[5,7,3,3,3,7,5]};
 /* Stacking: p pyramid, h half-step pyramid, r ridges, e edges first, s stripes, d dense */
 const CH=[
  ['Spring','jade',24,46,'First Light s1 p,Plum Branch s3 d,Willow Gate s8 d,Small Garden s2 p,Spring Rain s12 s,Swallow Nest s7 h,Tea Terrace s6 d,Jade Pool s11 e,Morning Mist s5 d,Orchid Court s9 h,Stepping Stones s10 s,Blossom Hall s4 d'],
  ['Summer','summer',48,82,'Lotus Pond moon p,Bamboo Grove twin s,Paper Fan fan p,River Boat boat h,Dragonfly wings r,Rice Terraces peak h,Summer Palace drum p,Long Bridge bridge e,Silk Road brick s,Sun Temple cross h,Warm Evening waist r,Cloud Steps cloud d'],
  ['Autumn','autumn',76,106,'Harvest Moon moon e,Maple Path aitch d,Red Lantern lantern d,Wild Geese wings h,Stone Drum drum d,Three Islands isles d,Amber Hall tall r,Mountain Pass peak d,Incense Smoke waist h,Bell Tower pagoda d,Old Courtyard ring d,Golden Field block p'],
  ['Winter','winter',94,126,'First Frost kite d,Pine Ridge twin d,Frozen Lake brick p,Snow Gate gate d,White Crane fan d,Winter Plum cross d,Ice Bridge bridge d,North Wind wall r,White Tower tall h,Night Watch isles d,Silver Peak peak d,Still Water block e'],
- ['Dragon','dragon',112,144,'Dragon Gate gate d,The Pearl moon d,Five Claws wall h,Storm Cloud cloud d,Thunder Drum drum h,Scale and Fin tall d,Sleeping Dragon boat d,Temple of Winds pagoda d,Great Wall wall e,Dragon Wings wings d,Jade Throne block d,Dragon Palace block h']]
- .map(([name,table,a,b,l])=>({name,table,lv:l.split(',').map((t,i)=>{const w=t.split(' '),mode=w.pop(),sh=w.pop();return{name:w.join(' '),sh,mode,want:Math.round((a+(b-a)*i/11)/2)*2}})})),JN=60;
+ ['Dragon','dragon',112,144,'Dragon Gate gate d,The Pearl moon d,Five Claws wall h,Storm Cloud cloud d,Thunder Drum drum h,Scale and Fin tall d,Sleeping Dragon boat d,Temple of Winds pagoda d,Great Wall wall e,Dragon Wings wings d,Jade Throne block d,Dragon Palace block h'],
+ /* The second journey, open once Spring is finished */
+ ['Mountain','mountain',44,78,'Foothills spindle p,Pine Steps dune h,Stone Arch bridge h,Cloud Gate crown p,High Meadow drum s,Goat Track waist s,Twin Falls pillars e,Eagle Rock arrow p,Hidden Shrine hut p,Windy Ridge star h,Snow Line brick r,The Summit vase d'],
+ ['River','river',60,96,'Reed Bank window s,First Ferry boat p,Heron Pool moon h,Mill Stream ladder d,Willow Bend cup p,Fishing Nets comb d,Cormorant bar h,Paper Boats bow d,Floating Market nest s,Rapids brick h,Long Quay stairs h,Dragon Boat anchor d'],
+ ['Lantern','lantern',78,114,'Dusk cross s,First Lamp vase h,Night Market window d,Paper Lanterns lantern h,Tea House hut d,Red Street aitch h,Drum Show drum r,Firefly Garden knot d,Moon Bridge gate h,Procession comb h,Sky Lanterns spindle d,Festival Night crown d'],
+ ['Silk Road','silk',96,130,'City Wall wall p,Caravan twin h,Red Dunes dune d,Oasis ring h,Spice Market stairs d,Camel Pass peak p,Watchtower pagoda h,Desert Moon moon s,Trading Post block s,Sandstorm cloud h,Jade Gate cup d,Far Horizon star d'],
+ ['Palace','palace',114,144,'Outer Court nest d,Marble Steps arrow d,Hall of Clouds cloud r,The Moat block r,Scholars Hall waist d,Phoenix Garden knot h,Treasure House bar d,Painted Gallery tall s,Nine Dragons star r,Inner Court ring r,Throne Room bow h,Emperors Seat tall e']]
+ .map(([name,table,a,b,l])=>({name,table,lv:l.split(',').map((t,i)=>{const w=t.split(' '),mode=w.pop(),sh=w.pop();return{name:w.join(' '),sh,mode,want:Math.round((a+(b-a)*i/11)/2)*2}})})),JN=120;
 const jcache={};
 function jboard(n){ /* n from 1 */
   if(jcache[n])return jcache[n];const c=CH[(n-1)/12|0],v=c.lv[(n-1)%12];
@@ -256,13 +276,14 @@ function stack(rows,mode,want){
   while(all.length%2){const covered=p=>all.some(q=>q.z>p.z&&Math.abs(q.x-p.x)<1&&Math.abs(q.y-p.y)<1),q=all.filter(p=>p.x===0&&!covered(p)).pop(),e=all.filter(p=>!covered(p)).pop();all=all.filter(p=>q?p!==q:!(p.z===e.z&&p.y===e.y&&Math.abs(p.x)===Math.abs(e.x)))}
   return all}
 
-const free=(s,on,i)=>!s[i].up.some(j=>on[j])&&(!s[i].l.some(j=>on[j])||!s[i].r.some(j=>on[j]));
+/* A frozen tile (ice) is stuck until at least one tile beside it has gone */
+const free=(s,on,i)=>!s[i].up.some(j=>on[j])&&!(s[i].ice&&s[i].ice.every(j=>on[j]))&&(!s[i].l.some(j=>on[j])||!s[i].r.some(j=>on[j]));
 const rngOf=str=>{let h=1779033703;for(const c of str)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const mix=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* Looks for a full clear. Returns the list of pairs, false if there certainly is none, or null if time ran out */
 function solver(S){
-  const N=S.length,fr=(a,i)=>{for(const j of S[i].up)if(a[j])return 0;let l=0,r=0;for(const j of S[i].l)if(a[j])l=1;for(const j of S[i].r)if(a[j])r=1;return!(l&&r)};
+  const N=S.length,fr=(a,i)=>{for(const j of S[i].up)if(a[j])return 0;if(S[i].ice&&S[i].ice.every(j=>a[j]))return 0;let l=0,r=0;for(const j of S[i].l)if(a[j])l=1;for(const j of S[i].r)if(a[j])r=1;return!(l&&r)};
   /* Groups whose every remaining tile is free can always go first */
   const scan=(a,g,path,gone)=>{for(;;){const by={},c={};let left=0,did=0;for(let i=0;i<N;i++)if(a[i]){left++;c[g[i]]=(c[g[i]]||0)+1;if(fr(a,i))(by[g[i]]||(by[g[i]]=[])).push(i)}
     if(!left)return null;for(const k in by){const v=by[k];if(v.length===c[k]&&!(v.length%2)){for(let i=0;i<v.length;i+=2){path.push([v[i],v[i+1]]);a[v[i]]=a[v[i+1]]=0;gone.push(v[i],v[i+1])}did=1}}
@@ -292,29 +313,43 @@ function deal(s,slots,pairs,r){
   return null}
 
 /* Chooses the faces for a board and deals them */
-function dealFor(b,r,boss){
+function dealFor(b,r,boss,wind){
   const n=b.s.length/2,fs=n>=28?2:1,nr=n-fs*2,kinds=Math.min(34,Math.ceil(nr/2));
-  const hon=boss?[...mix(DRAG.slice(),r),...mix(['E','S','W','N'],r)]:mix(HON.slice(0,7),r),nums=mix(FACES.slice(HON.length),r),nh=Math.max(kinds-27,Math.min(7,Math.ceil(kinds*.3)));
+  const hon=boss?[...mix(DRAG.slice(),r),...mix(WINDS.slice(),r)]:wind?[...mix(WINDS.slice(),r),...mix(DRAG.slice(),r)]:mix(HON.slice(0,7),r),nums=mix(FACES.slice(HON.length),r),nh=Math.max(kinds-27,Math.min(7,Math.ceil(kinds*.3)));
   const use=[...hon.slice(0,nh),...nums.slice(0,kinds-nh)],pairs=Array.from({length:nr},(_,i)=>[use[i%kinds],use[i%kinds]]);
   for(const set of[FLOW,SEAS]){const v=mix(set.slice(),r);for(let i=0;i<fs;i++)pairs.push([v[i*2],v[i*2+1]])}
   let o;while(!o)o=deal(b.s,b.s.map((_,i)=>i),pairs,r);return o}
 /* A locked slot counts as covered by the two key tiles until they go. Everything else follows from that */
 const chain=(s,locks,keys)=>s.map((p,i)=>locks.includes(i)?{...p,up:[...p.up,...keys]}:p);
 /* Puts the key pair early in a known way to clear the board and the locks later in it, so the clear still works */
-function forge(s,o,count,r){
-  const N=o.ord.length;let k=o.ord.findIndex(([a])=>o[a]==='key');const plainAt=i=>!FLOW.includes(o[o.ord[i][0]])&&!SEAS.includes(o[o.ord[i][0]])&&!DRAG.includes(o[o.ord[i][0]]);
-  let to=Math.min(N-1,Math.floor(N*(.08+r()*.27)));if(k<0){while(to<N-2&&!plainAt(to))to++;k=to;for(const x of o.ord[k])o[x]='key'}
+function forge(s,o,count,r,key='key',near){
+  const N=o.ord.length;let k=o.ord.findIndex(([a])=>o[a]===key);const plainAt=i=>!FLOW.includes(o[o.ord[i][0]])&&!SEAS.includes(o[o.ord[i][0]])&&!DRAG.includes(o[o.ord[i][0]]);
+  let to=Math.min(N-1,Math.floor(N*(.08+r()*.27)));if(k<0){while(to<N-2&&!plainAt(to))to++;k=to;for(const x of o.ord[k])o[x]=key}
   else if(k>to){const A=o.ord[k],Z=o.ord[to];[0,1].forEach(i=>{const t=o[A[i]];o[A[i]]=o[Z[i]];o[Z[i]]=t});k=to}
-  const later=mix(o.ord.slice(k+1).flat(),r).sort((a,b)=>(s[a].up.length>0)-(s[b].up.length>0));return{keys:o.ord[k],locks:later.slice(0,count)}}
+  const later=mix(o.ord.slice(k+1).flat(),r).sort((a,b)=>(s[a].up.length>0)-(s[b].up.length>0));
+  /* Dark areas are one patch: the later tiles nearest a random spot */
+  if(near&&later.length){const c=s[later[r()*later.length|0]],d=i=>Math.hypot(s[i].x-c.x,s[i].y-c.y)-s[i].z*.01;later.sort((a,b)=>d(a)-d(b))}
+  return{keys:o.ord[k],locks:later.slice(0,count)}}
+const beside=(s,i)=>s.flatMap((p,j)=>j!==i&&p.z===s[i].z&&Math.abs(p.x-s[i].x)<1.01&&Math.abs(p.y-s[i].y)<1.01?[j]:[]);
+const freeze=(s,ids)=>s.map((p,i)=>ids.includes(i)?{...p,ice:beside(s,i)}:p);
+/* Tiles that can be frozen without breaking a known clear: something beside them always goes first */
+function thawable(s,o,skip){const at={};o.ord.forEach((q,k)=>q.forEach(i=>at[i]=k));return s.map((_,i)=>i).filter(i=>at[i]!=null&&!skip(i)&&beside(s,i).length&&beside(s,i).every(j=>at[j]!=null)&&beside(s,i).some(j=>at[j]<at[i]))}
+/* The second journey: frozen tiles (3), dark patches (4) and gusty boards, first one at a time and then together */
+function jdeal2(n,r,twist){
+  const b=jboard(n),c=(n-1)/12|0,i=(n-1)%12,wind=twist&&(c===6||c===8&&i%3===1||c===9),o=dealFor(b,r,twist&&i===11,wind),flag={};if(!twist)return{o,flag,s:b.s};
+  let s=b.s,keys=[];
+  if(c===7||c===8&&i%2||c===9){const f=forge(s,o,Math.round(s.length*(c===7?.16+i*.008:.18)),r,'lamp',true);keys=f.keys;f.locks.forEach(x=>flag[x]=4);s=chain(s,f.locks,keys)}
+  if(c===5||c===8&&!(i%2)||c===9){const can=mix(thawable(b.s,o,x=>flag[x]||keys.includes(x)),r).sort((x,y)=>(b.s[x].up.length>0)-(b.s[y].up.length>0)),k=can.slice(0,c===5?4+(i/2|0):7);k.forEach(x=>flag[x]=3);s=freeze(s,k)}
+  return{o,flag,s,wind}}
 /* A journey deal with its chapter's twists. Flags: 1 face down until free, 2 locked */
 function jdeal(n,r,twist=true){
-  const b=jboard(n),c=(n-1)/12|0,i=(n-1)%12,o=dealFor(b,r,twist&&i===11),flag={};if(!twist)return{o,flag,s:b.s};
+  if(n>60)return jdeal2(n,r,twist);const b=jboard(n),c=(n-1)/12|0,i=(n-1)%12,o=dealFor(b,r,twist&&i===11),flag={};if(!twist)return{o,flag,s:b.s};
   let s=b.s,keys=[];if(c===2||c===4||c===3&&i%2){const f=forge(b.s,o,c===2&&i<6?2:4,r);keys=f.keys;f.locks.forEach(x=>flag[x]=2);s=chain(b.s,f.locks,keys)}
   if(c===1||c===4||c===3&&!(i%2)){const all=new Uint8Array(b.s.length).fill(1),can=b.s.map((_,x)=>x).filter(x=>!flag[x]&&!keys.includes(x)&&!free(s,all,x));mix(can,r).slice(0,Math.round(b.s.length*(c===1?.14+i*.008:.24))).forEach(x=>flag[x]=1)}
   return{o,flag,s}}
 /* Journey deals were picked by playing thousands of them carelessly and measuring how often each one got stuck:
    six deals per board, chosen so that chapters climb steadily. Numbers are seeds for dealFor */
-const SEEDS='344,103,134,232,319,358;189,284,174,294,364,99;35,250,300,355,44,180;189,87,64,304,26,301;181,65,149,177,217,128;40,258,151,22,277,175;45,206,282,396,26,116;374,304,320,249,217,302;86,320,219,334,374,397;278,370,30,198,324,169;62,146,97,40,382,149;71,326,116,28,72,143;307,81,166,399,389,200;318,377,254,86,206,294;262,117,42,38,349,329;149,396,135,398,341,96;206,397,276,180,270,377;166,99,391,362,121,204;16,338,96,322,269,194;40,44,346,247,231,92;63,197,163,7,210,213;158,363,242,188,132,126;69,244,258,328,159,348;294,54,21,251,98,243;242,264,132,221,93,82;103,141,160,255,297,54;208,54,90,176,10,158;241,337,164,291,391,360;225,201,210,21,54,393;284,241,227,272,12,115;260,222,168,385,52,246;127,305,142,391,193,77;325,345,377,212,287,18;361,390,94,179,254,345;284,240,154,27,198,372;333,111,254,55,382,8;272,276,265,234,8,367;6,225,87,83,162,4;29,57,284,213,178,298;121,305,7,340,102,141;48,92,272,217,282,128;186,48,295,279,112,326;180,317,179,275,336,94;385,52,132,10,373,63;200,225,155,229,232,243;41,311,304,345,26,261;352,321,129,150,69,219;341,359,5,82,46,15;322,23,234,5,71,64;138,46,292,298,247,112;237,353,8,115,247,282;365,59,56,307,351,321;263,136,120,347,391,273;99,146,375,79,290,53;138,69,284,52,280,88;79,103,196,329,109,356;75,277,251,252,24,321;60,109,219,38,248,376;224,298,132,271,280,305;324,57,79,239,377,73'.split(';').map(v=>v.split(','));
+const SEEDS='344,103,134,232,319,358;189,284,174,294,364,99;35,250,300,355,44,180;189,87,64,304,26,301;181,65,149,177,217,128;40,258,151,22,277,175;45,206,282,396,26,116;374,304,320,249,217,302;86,320,219,334,374,397;278,370,30,198,324,169;62,146,97,40,382,149;71,326,116,28,72,143;307,81,166,399,389,200;318,377,254,86,206,294;262,117,42,38,349,329;149,396,135,398,341,96;206,397,276,180,270,377;166,99,391,362,121,204;16,338,96,322,269,194;40,44,346,247,231,92;63,197,163,7,210,213;158,363,242,188,132,126;69,244,258,328,159,348;294,54,21,251,98,243;242,264,132,221,93,82;103,141,160,255,297,54;208,54,90,176,10,158;241,337,164,291,391,360;225,201,210,21,54,393;284,241,227,272,12,115;260,222,168,385,52,246;127,305,142,391,193,77;325,345,377,212,287,18;361,390,94,179,254,345;284,240,154,27,198,372;333,111,254,55,382,8;272,276,265,234,8,367;6,225,87,83,162,4;29,57,284,213,178,298;121,305,7,340,102,141;48,92,272,217,282,128;186,48,295,279,112,326;180,317,179,275,336,94;385,52,132,10,373,63;200,225,155,229,232,243;41,311,304,345,26,261;352,321,129,150,69,219;341,359,5,82,46,15;322,23,234,5,71,64;138,46,292,298,247,112;237,353,8,115,247,282;365,59,56,307,351,321;263,136,120,347,391,273;99,146,375,79,290,53;138,69,284,52,280,88;79,103,196,329,109,356;75,277,251,252,24,321;60,109,219,38,248,376;224,298,132,271,280,305;324,57,79,239,377,73;338,348,200,39,234,80;207,69,296,257,345,102;212,340,28,165,385,377;144,101,356,227,66,228;368,217,80,59,89,94;383,359,276,382,211,284;356,184,289,268,168,236;56,376,53,371,116,339;27,379,69,243,334,65;235,180,254,65,169,392;208,193,42,186,120,310;51,258,274,87,112,348;152,18,174,76,375,343;43,210,126,369,228,375;344,146,206,240,201,38;9,247,96,29,35,183;287,56,356,123,133,143;121,144,24,338,358,117;371,10,241,184,159,250;151,71,256,7,227,202;375,213,322,236,185,197;54,358,279,266,215,235;394,196,377,206,285,6;138,162,356,216,95,105;278,165,268,188,101,383;361,263,354,41,359,151;207,111,355,66,176,14;41,46,13,397,36,186;148,273,269,198,153,311;301,219,142,205,77,308;106,357,283,95,228,325;380,255,58,134,104,74;287,311,51,97,198,35;172,194,335,285,82,125;297,334,377,386,308,244;284,11,51,218,197,318;313,229,65,278,342,383;194,304,160,231,100,131;390,222,18,79,165,179;346,113,274,356,136,315;366,287,302,122,200,59;363,19,281,91,359,275;109,116,182,279,176,27;26,179,371,154,313,326;141,277,122,190,173,111;173,30,14,267,7,270;273,182,4,202,300,220;120,67,94,7,371,34;25,105,240,41,50,274;344,75,305,140,180,47;391,63,290,256,283,333;90,253,22,249,357,17;342,157,37,64,352,369;217,19,32,287,201,317;325,372,145,373,106,361;32,211,29,147,299,322;271,100,138,226,267,373;92,329,390,289,174,198;53,289,72,97,385,183;231,330,212,104,144,79'.split(';').map(v=>v.split(','));
 
 /* The other boards' deals were measured the same way. Daily: boards for Monday to Sunday (numbers are journey boards,
    then 61 to 66 for the classics) with eight deals each. Classic: sixty deals each. Weekly: one deal a week from WEEK1 */
@@ -325,12 +360,21 @@ const WEEK1='2026-12-28',WSEED=[8,5,25,17,2,57,23,57,30,48,56,1,37,7,21,34,32,41
 
 /* ---- Game state ---- */
 let g,B,els=[],sel=-1,hintT,toastT,busy=0;
-const opt=Object.assign({snd:true,dim:true,warn:true,big:false,expert:false,music:false,buzz:true,twist:true,name:'',table:'auto',tiles:'ivory',set:'classic',hand:'right'},store.get('opt')),rec=Object.assign({best:{},wins:0,streak:0,last:'',top:0,clean:0,expert:0,pairs:0,j:{},days:{},weeks:{},dv:{},zen:0,gold:{},golds:0,run:0,met:{},cs:{}},store.get('rec'));
+let opt,rec;
+function loadPerson(){
+opt=Object.assign({snd:true,dim:true,warn:true,big:false,expert:false,music:false,buzz:true,twist:true,name:'',table:'auto',tiles:'ivory',set:'classic',hand:'right'},store.get('opt'));rec=Object.assign({best:{},wins:0,streak:0,last:'',top:0,clean:0,expert:0,pairs:0,j:{},days:{},weeks:{},dv:{},zen:0,gold:{},golds:0,run:0,met:{},cs:{},s:{},jl:0},store.get('rec'));
 if(rec.last)rec.days[rec.last]=1;rec.top=Math.max(rec.top,rec.streak);
-const isD=id=>id.startsWith('d-'),isW=id=>/^w-\d{4}-\d\d-\d\d$/.test(id),isZ=id=>/^z-\d+$/.test(id),isL=id=>id==='lesson',isC=id=>/^c-\d+-[0-9a-z]+$/.test(id),isJ=id=>/^j-\d+$/.test(id),jnow=()=>{let n=1;while(n<=JN&&rec.j[n])n++;return n};
+/* Seals: 1 cleared, 2 no hints or shuffles, 4 inside the target time. Levels cleared before seals existed get theirs */
+for(const n in rec.j)rec.s[n]=(rec.s[n]||0)|1|(rec.j[n]>1?2:0)|(rec.best['j-'+n]<=target(+n)?4:0)}
+const target=n=>Math.round(jboard(n).s.length*.28)*10,SEALN=[[1,'清','Cleared'],[2,'明','No help']],sealsHtml=n=>[...SEALN,[4,'快','Under '+time(target(n))]].map(([b,c,l])=>`<div class="${(rec.s[n]||0)&b?'on':''}"><i>${c}</i>${l}</div>`).join(''),dots=n=>`<span class="dots" role="img" aria-label="${[1,2,4].filter(b=>(rec.s[n]||0)&b).length} of 3 seals">${[1,2,4].map(b=>`<i class="${(rec.s[n]||0)&b?'on':''}"></i>`).join('')}</span>`;
+loadPerson();
+const isD=id=>id.startsWith('d-'),isW=id=>/^w-\d{4}-\d\d-\d\d$/.test(id),isZ=id=>/^z-\d+$/.test(id),isL=id=>id==='lesson',isC=id=>/^c-\d+-[0-9a-z]+$/.test(id),isJ=id=>/^j-\d+$/.test(id),part=n=>(n-1)/60|0,nextOf=p=>{let n=p*60+1;while(n<=p*60+60&&rec.j[n])n++;return n},second=()=>nextOf(0)>12,isOpen=n=>!!rec.j[n]||n===nextOf(part(n))&&(n<61||second()),
+ /* The level to carry on with: the journey played last, or the other one once that is finished */
+ jnow=()=>{const p=rec.jl>60&&second()?1:0,a=nextOf(p),b=nextOf(1-p);return a<=p*60+60?a:b<=(1-p)*60+60&&(p||second())?b:JN+1};
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const weekOf=()=>day(-((new Date().getDay()+6)%7));
-const zboard=n=>n>=1&&n<=JN?jboard(n):BOARDS[n-JN-1];
+/* Board numbers in daily seeds, zen and challenge codes: 1 to 60 journey, 61 to 66 classics, 67 to 126 the second journey */
+const zboard=n=>n>=1&&n<61?jboard(n):n<67?BOARDS[n-61]:n<127?jboard(n-6):undefined;
 /* From DAILY2 the daily board gets harder through the week and goes round every board of its weekday before repeating.
    Earlier days keep the board they always had, so the calendar does not change behind anyone */
 const DAILY2='2026-12-27',dayNo=d=>Math.round(new Date(d+'T00:00Z')/864e5);
@@ -339,21 +383,25 @@ const dailyBoard=d=>d<DAILY2?BOARDS[rngOf('board'+d)()*BOARDS.length|0]:zboard(d
 const boardOf=id=>isL(id)?LES:isW(id)?wboard(id.slice(2)):isZ(id)||isC(id)?zboard(+id.split('-')[1]):isD(id)?dailyBoard(id.slice(2)):isJ(id)?(+id.slice(2)>0&&+id.slice(2)<=JN?jboard(+id.slice(2)):undefined):BOARDS.find(b=>b.id===id);
 const on=()=>{const a=new Uint8Array(B.s.length);g.t.forEach(t=>{if(!t[2])a[t[0]]=1});return a};
 /* GS is the board with this game's locks applied */
-let GS,solve;function rules(){const k=g.t.filter(t=>t[1]==='key'&&!t[2]).map(t=>t[0]);GS=k.length?chain(B.s,g.t.filter(t=>t[3]===2&&!t[2]).map(t=>t[0]),k):B.s;solve=null}
+let GS,solve;function rules(){
+  GS=B.s;const at=f=>g.t.filter(t=>t[1]===f&&!t[2]).map(t=>t[0]),fl=n=>g.t.filter(t=>t[3]===n&&!t[2]).map(t=>t[0]);
+  for(const[f,n]of[['key',2],['lamp',4]]){const k=at(f);if(k.length)GS=chain(GS,fl(n),k)}
+  const ice=fl(3);if(ice.length)GS=freeze(GS,ice);solve=null}
+const shut=(t,n)=>!t[2]&&t[3]===n&&(n===3?!!GS[t[0]].ice&&GS[t[0]].ice.every(j=>g.t.some(u=>u[0]===j&&!u[2])):GS!==B.s&&g.t.some(u=>u[1]===(n===2?'key':'lamp')&&!u[2]));
 const live=()=>g.t.map((_,i)=>i).filter(i=>!g.t[i][2]);
 const save=()=>{if(isL(g.id))return;store.set('g:'+g.id,g);store.set('cur',g.id)};
 const valid=(d,id)=>d&&d.id===id&&Array.isArray(d.t)&&Array.isArray(d.h)&&d.t.length===boardOf(id).s.length;
 
 function make(id){
-  const b=boardOf(id);let r=isD(id)||isW(id)||isC(id)?rngOf(id):Math.random,flag={},gold,o;
-  if(isJ(id)){const n=b.n,k=rec.dv[n]||0;r=rngOf('j'+n+':'+SEEDS[n-1][k%6]);rec.dv[n]=(k+1)%6;store.set('rec',rec);const d=jdeal(n,r,opt.twist);o=d.o;flag=d.flag;
-    if(opt.twist){const all=new Uint8Array(b.s.length).fill(1),c={};b.s.forEach((_,i)=>{const f=mk(o[i]);c[f]??=[0,0];c[f][0]++;if(free(d.s,all,i))c[f][1]++});gold={k:pick(Object.keys(c).filter(f=>f!=='key'&&c[f][1]<2)),st:0}}}
+  const b=boardOf(id);let r=isD(id)||isW(id)||isC(id)?rngOf(id):Math.random,flag={},gold,o,wind=0;
+  if(isJ(id)){const n=b.n,k=rec.dv[n]||0;r=rngOf('j'+n+':'+SEEDS[n-1][k%6]);rec.dv[n]=(k+1)%6;store.set('rec',rec);const d=jdeal(n,r,opt.twist);o=d.o;flag=d.flag;wind=d.wind?1:0;rec.jl=n;store.set('rec',rec);
+    if(opt.twist){const all=new Uint8Array(b.s.length).fill(1),c={};b.s.forEach((_,i)=>{const f=mk(o[i]);c[f]??=[0,0];c[f][0]++;if(free(d.s,all,i))c[f][1]++});gold={k:pick(Object.keys(c).filter(f=>f!=='key'&&f!=='lamp'&&c[f][1]<2)),st:0}}}
   const d=id.slice(2);if(isD(id)&&d>=DAILY2){const p=dailyPick(d);r=rngOf('d'+p.n+':'+p.seed)}
   const wk=isW(id)?(dayNo(d)-dayNo(WEEK1))/7:-1;if(wk>=0&&WSEED[wk])r=rngOf('w-'+d+':'+WSEED[wk]);
   if(CSEED[id]){const c=CSEED[id].split(','),k=rec.cs[id];let n;do n=Math.random()*c.length|0;while(n===k);rec.cs[id]=n;store.set('rec',rec);r=rngOf('c'+id+':'+c[n])}
-  o??=dealFor(b,r);return{id,...(gold?.k?{gold}:{}),boss:isJ(id)&&opt.twist&&b.n%12===0?1:0,gl:[],t:b.s.map((_,i)=>[i,o[i],0,flag[i]||0]),h:[],sec:0,hints:0,shuf:0,done:0,x:opt.expert?1:0}}
+  o??=dealFor(b,r);return{id,...(gold?.k?{gold}:{}),boss:isJ(id)&&opt.twist&&b.n%12===0?1:0,wind,gl:[],t:b.s.map((_,i)=>[i,o[i],0,flag[i]||0]),h:[],sec:0,hints:0,shuf:0,done:0,x:opt.expert?1:0}}
 function open(id,fresh,data){
-  $('tip').hidden=true;const old=data||store.get('g:'+id);
+  $('tip').hidden=true;if(isJ(id)&&rec.jl!==+id.slice(2)){rec.jl=+id.slice(2);store.set('rec',rec)}const old=data||store.get('g:'+id);
   if(valid(old,id)){old.t.forEach(t=>t[1]=conv(t[1]));old.h.forEach(m=>{if(m.length===1)m[0].forEach(v=>v[1]=conv(v[1]))})}
   g=!fresh&&valid(old,id)&&!old.done?old:make(id);B=boardOf(id);sel=-1;run=0;rules();zoom(1);look();build();if(isW(id)&&$('table').clientWidth<700)zoom(1.7,$('table').clientWidth/2,$('table').clientHeight/2);save();think();meet();if(app)setTimeout(()=>offer(),600)}
 
@@ -392,9 +440,10 @@ $('table').addEventListener('wheel',e=>{e.preventDefault();const r=$('table').ge
 $('fit').onclick=()=>zoom(1);
 function status(){
   const a=on(),n=live().length;
-  els.forEach((e,i)=>{const t=g.t[i],f=free(GS,a,t[0]);e.classList.toggle('no',!t[2]&&!f);e.classList.toggle('sel',i===sel);e.classList.toggle('pal',!opt.expert&&sel>=0&&i!==sel&&f&&!t[2]&&/^(flower|season)$/.test(mk(t[1]))&&mk(t[1])===mk(g.t[sel][1]));e.classList.toggle('show',isL(g.id)&&i!==sel&&!t[2]&&STEPS[step]?.[1].includes(B.s[t[0]].k));const dn=t[3]===1&&!t[2]&&!f,lk=t[3]===2&&!t[2]&&GS!==B.s,gd=g.gold?.st===1&&g.gold.p.includes(i)&&!t[2];
-    if(!dn&&!t[2]&&e.classList.contains('down')){e.classList.add('flip');setTimeout(()=>e.classList.remove('flip'),420)}e.classList.toggle('down',dn);e.classList.toggle('lock',lk);e.classList.toggle('gold',gd);if(gd)e.dataset.g=g.gold.n;
-    e.setAttribute('aria-label',dn?'Face-down tile, blocked':e.dataset.n+(gd?', golden':'')+(lk?', locked':f?'':', blocked'));e.setAttribute('aria-pressed',i===sel)});
+  els.forEach((e,i)=>{const t=g.t[i],f=free(GS,a,t[0]);e.classList.toggle('no',!t[2]&&!f);e.classList.toggle('sel',i===sel);e.classList.toggle('pal',!opt.expert&&sel>=0&&i!==sel&&f&&!t[2]&&/^(flower|season)$/.test(mk(t[1]))&&mk(t[1])===mk(g.t[sel][1]));e.classList.toggle('show',isL(g.id)&&i!==sel&&!t[2]&&STEPS[step]?.[1].includes(B.s[t[0]].k));const dn=t[3]===1&&!t[2]&&!f,lk=shut(t,2),ic=shut(t,3),dk=shut(t,4),gd=g.gold?.st===1&&g.gold.p.includes(i)&&!t[2];
+    if(!dn&&!t[2]&&e.classList.contains('down')){e.classList.add('flip');setTimeout(()=>e.classList.remove('flip'),420)}e.classList.toggle('down',dn);e.classList.toggle('lock',lk);
+    for(const[c,v,go]of[['ice',ic,'thaw'],['dark',dk,'lit']]){if(!v&&!t[2]&&e.classList.contains(c)){e.classList.add(go);setTimeout(()=>e.classList.remove(go),900)}e.classList.toggle(c,v)}e.classList.toggle('gold',gd);if(gd)e.dataset.g=g.gold.n;
+    e.setAttribute('aria-label',dn?'Face-down tile, blocked':dk?'Tile in the dark':e.dataset.n+(gd?', golden':'')+(lk?', locked':ic?', frozen':f?'':', blocked'));e.setAttribute('aria-pressed',i===sel)});
   $('left').textContent=isZ(g.id)?'Zen':isL(g.id)?'Lesson':n+' tiles';$('name').textContent=isD(g.id)?'Daily: '+B.name:isW(g.id)?'This week: '+B.name:isC(g.id)?(duel()?'Beat '+(duel().name||'them')+': '+time(duel().sec):'Challenge: '+B.name):isJ(g.id)?B.c.name+' '+((B.n-1)%12+1)+': '+B.name:B.name;
   $('undo').disabled=!g.h.length;$('board').classList.toggle('dim',opt.dim)}
 function toast(m,ms=2200){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
@@ -405,6 +454,7 @@ function clack(v=1,pitch=1,at=0){if(!opt.snd)return;try{ctx();const t=ac.current
   if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate*.06|0,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const n=ac.createBufferSource(),bp=ac.createBiquadFilter(),ng=ac.createGain();n.buffer=hiss;bp.type='bandpass';bp.frequency.value=2500*pitch;bp.Q.value=.9;ng.gain.setValueAtTime(v*.42,t);ng.gain.exponentialRampToValueAtTime(.0008,t+.026);n.connect(bp).connect(ng).connect(ac.destination);n.start(t);n.stop(t+.05);
   for(const[f,a,d]of[[1180,.2,.05],[2060,.13,.036],[3350,.07,.02]]){const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*pitch*rnd;e.gain.setValueAtTime(v*a,t);e.gain.exponentialRampToValueAtTime(.0006,t+d);o.connect(e).connect(ac.destination);o.start(t);o.stop(t+d+.01)}}catch{}}
+function hush(){if(!opt.snd)return;try{ctx();const t=ac.currentTime,n=ac.createBufferSource(),b=ac.createBiquadFilter(),v=ac.createGain(),d=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),q=d.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1;n.buffer=d;b.type='bandpass';b.Q.value=1.4;b.frequency.setValueAtTime(350,t);b.frequency.linearRampToValueAtTime(1300,t+.35);b.frequency.linearRampToValueAtTime(400,t+.9);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.2,t+.3);v.gain.linearRampToValueAtTime(.0001,t+.95);n.connect(b).connect(v).connect(ac.destination);n.start(t)}catch{}}
 const buzz=k=>{if(app&&opt.buzz)app.buzz(k)};
 const thud=()=>{buzz('no');clack(.7,.34)},rattle=(n=16,len=.75)=>{for(let i=0;i<n;i++)clack(.25+Math.random()*.4,.85+Math.random()*.4,Math.random()*len)};
 function snd(notes,v=.3,gap=.1){if(!opt.snd)return;try{ctx();notes.forEach((f,i)=>pluck(f,ac.currentTime+.01+i*gap,v))}catch{}}
@@ -423,18 +473,27 @@ function clearHint(){clearTimeout(hintT);els.forEach(e=>e.classList.remove('hint
 function tap(i){
   if(busy||g.done||g.t[i][2])return;const e=els[i];clearHint();
   if(isL(g.id)&&!STEPS[step][1].includes(B.s[i].k)){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');return thud()}
-  if(!free(GS,on(),g.t[i][0])){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');thud();toast(g.t[i][3]===2&&GS!==B.s?'Locked. Match the two keys to open it.':pick(BLOCKED),1500);return}
+  if(!free(GS,on(),g.t[i][0])){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');thud();toast(shut(g.t[i],2)?'Locked. Match the two keys to open it.':shut(g.t[i],4)?'Too dark to see. Match the two lanterns.':shut(g.t[i],3)?'Frozen. Match a tile beside it to thaw it.':pick(BLOCKED),1700);return}
   if(sel===i)sel=-1;
   else if(sel>=0&&mk(g.t[sel][1])===mk(g.t[i][1])){
     const a=sel,f=g.t[a][1],m=[a,i];sel=-1;push(m);g.t[a][2]=g.t[i][2]=1;rules();
-    if(f==='key'){rattle(5,.3);toast('Unlocked.')}
+    if(f==='key'){rattle(5,.3);toast('Unlocked.')}if(f==='lamp'){snd([440,554,659,880],.24,.08);toast('The lanterns light the way.')}
     if(g.boss&&DRAG.includes(f))breath(m);
-    fly(a,i);runUp(a,i);goldTick(m);status();save();return check()}
+    fly(a,i);runUp(a,i);if(g.wind&&WINDS.includes(f))gust(a,i);goldTick(m);status();save();return check()}
   else{sel=i;clack(.45,1.1)}
   status()}
 /* History entries: a list of tiles that left together, or [layout] before a shuffle. The golden pair's state is kept alongside */
 const push=m=>{g.h.push(m);g.gl?.push(g.gold?JSON.stringify(g.gold):'')};
-function back(){const m=g.h.pop(),q=g.gl?.pop();if(q)g.gold=JSON.parse(q);if(m.length>1)m.forEach(i=>g.t[i][2]=0);else{g.shuf--;m[0].forEach((v,i)=>{g.t[i][0]=v[0];g.t[i][1]=v[1];g.t[i][3]=v[2]||0})}rules()}
+function back(){let m=g.h.pop();const q=g.gl?.pop();if(q)g.gold=JSON.parse(q);if(m.f){m.f.forEach(([i,f])=>g.t[i][1]=f);m=m.m}if(m.length>1)m.forEach(i=>g.t[i][2]=0);else{g.shuf--;m[0].forEach((v,i)=>{g.t[i][0]=v[0];g.t[i][1]=v[1];g.t[i][3]=v[2]||0})}rules()}
+/* On a gusty board, matching winds swaps the faces of a few tiles nearby. Swaps are only kept if the board can still be cleared */
+function gust(a,b){
+  const spot=i=>B.s[g.t[i][0]],mx=(spot(a).x+spot(b).x)/2,my=(spot(a).y+spot(b).y)/2,skip=f=>f==='key'||f==='lamp';
+  const near=live().filter(i=>!skip(g.t[i][1])&&!(g.gold?.st===1&&g.gold.p.includes(i))).sort((p,q)=>Math.hypot(spot(p).x-mx,spot(p).y-my)-spot(p).z*.3-Math.hypot(spot(q).x-mx,spot(q).y-my)+spot(q).z*.3).slice(0,7);
+  if(near.length<4)return;const old=near.map(i=>[i,g.t[i][1]]);solve??=solver(GS);
+  for(let go=0;go<8;go++){const f=mix(old.map(o=>o[1]),Math.random);if(near.filter((i,k)=>f[k]!==old[k][1]).length<3)continue;near.forEach((i,k)=>g.t[i][1]=f[k]);
+    if(solve(on(),kinds(),45,45)){g.h[g.h.length-1]={m:g.h.at(-1),f:old};hush();toast('A gust of wind swaps some tiles.');
+      near.forEach((i,k)=>{const e=els[i],F=face(g.t[i][1]);e.dataset.n=F.name;setTimeout(()=>{if(els[i]!==e||g.t[i][2]||g.t[i][1]!==f[k])return;e.innerHTML=F.html;e.classList.remove('plain','flo','sea',...Object.keys(SUITS));e.classList.add(F.cls,'gust');setTimeout(()=>e.classList.remove('gust'),560)},240+k*40)});return}}
+  old.forEach(([i,f])=>g.t[i][1]=f)}
 /* On a dragon board, matching dragons also clears two more pairs, chosen from a line that still leads to a full clear */
 function breath(m){
   solve??=solver(GS);const p=solve(on(),kinds(),140,80),more=p?p.slice(0,2).map(q=>q.map(tileAt)):pairsNow().slice(0,1),game=g;
@@ -467,8 +526,8 @@ function shuffle(){
   let slots=L.map(i=>g.t[i][0]),o=deal(B.s,slots,pairs,Math.random);
   if(!o){slots=B.s.map((_,i)=>i).slice(0,L.length);o=deal(B.s,slots,pairs,Math.random)}
   if(!o)return toast('That shuffle did not work. Try an undo.');
-  push([prev]);const nl=L.filter(i=>g.t[i][3]===2).length;let lk=[];if(L.some(i=>g.t[i][1]==='key'))lk=forge(B.s,o,nl,Math.random).locks;
-  L.forEach((i,k)=>{const t=g.t[i];t[0]=slots[k];t[1]=o[slots[k]];t[3]=lk.includes(t[0])?2:t[3]===1?1:0});rules();run=0;
+  push([prev]);let lk=[],dk=[];const cold=L.filter(i=>shut(g.t[i],3));if(L.some(i=>g.t[i][1]==='key'))lk=forge(B.s,o,L.filter(i=>g.t[i][3]===2).length,Math.random).locks;if(L.some(i=>g.t[i][1]==='lamp'))dk=forge(B.s,o,L.filter(i=>g.t[i][3]===4).length,Math.random,'lamp').locks;const can=thawable(B.s,o,x=>dk.includes(x)||lk.includes(x));
+  L.forEach((i,k)=>{const t=g.t[i];t[0]=slots[k];t[1]=o[slots[k]];t[3]=lk.includes(t[0])?2:dk.includes(t[0])?4:cold.includes(i)&&can.includes(t[0])?3:t[3]===1?1:0});rules();run=0;
   if(g.gold?.st===1)g.gold={k:g.gold.k,st:0};g.shuf++;sel=-1;clearHint();rattle();paintAll();save();toast('Tiles shuffled.');think()}
 /* Hints suggest a move that leads to a clear whenever one is found */
 const kinds=()=>{const v=Array(B.s.length).fill('');g.t.forEach(t=>{if(!t[2])v[t[0]]=mk(t[1])});return v};
@@ -503,7 +562,7 @@ function tip(){if(!isL(g.id))return;const t=$('tip');
 const leave=()=>{const c=store.get('cur');open(c&&boardOf(c)?c:'j-'+Math.min(jnow(),JN))};
 
 /* The first time a twist appears, a short note explains it */
-const TIPS={gold:['Golden pairs: at some point two matching tiles will glow. Match them with each other within three moves to win an extra detail for your picture scroll.',()=>g.gold],hid:['Face-down tiles turn over by themselves as soon as they are free.',()=>g.t.some(t=>t[3]===1)],lock:['Chained tiles are locked. Match the two golden keys to open them all.',()=>g.t.some(t=>t[3]===2)],boss:['This is a dragon board. Every pair of dragons you match clears two more pairs for you.',()=>g.boss]};
+const TIPS={gold:['Golden pairs: at some point two matching tiles will glow. Match them with each other within three moves to win an extra detail for your picture scroll.',()=>g.gold],hid:['Face-down tiles turn over by themselves as soon as they are free.',()=>g.t.some(t=>t[3]===1)],lock:['Chained tiles are locked. Match the two golden keys to open them all.',()=>g.t.some(t=>t[3]===2)],ice:['Frozen tiles are stuck in ice. Match any tile beside one, on the same level, and it thaws.',()=>g.t.some(t=>t[3]===3)],dark:['Part of this board is in the dark. Match the two red lanterns to light it up.',()=>g.t.some(t=>t[3]===4)],wind:['A gusty board: when you match two winds, a few tiles nearby swap places. It can always still be cleared.',()=>g.wind],boss:['This is a dragon board. Every pair of dragons you match clears two more pairs for you.',()=>g.boss]};
 let noting='';
 function meet(){noting='';if(isL(g.id)||g.done)return;for(const k in TIPS)if(!rec.met[k]&&TIPS[k][1]()){noting=k;const t=$('tip');t.hidden=false;t.firstElementChild.textContent=TIPS[k][0];t.lastElementChild.textContent='Got it';return}$('tip').hidden=true}
 
@@ -531,7 +590,8 @@ const time=s=>s<60?s+(s===1?' second':' seconds'):(s/60|0)+' min '+String(s%60).
 const copyText=t=>app?(app.copy(t),Promise.resolve()):navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject();
 /* ---- Updates (the GitHub version only; Google Play updates its own). The app checks once a day and calls appUpdate ----
    Each release: add its version and a few short lines here, for the note shown once after updating */
-const NEWS={'1.0.0':['The first Android version, with 60 journey boards, daily and weekly boards, and family challenges.','Daily boards get harder through the week and use all 66 layouts.','Flowers and seasons are easier to spot.']};
+const NEWS={'1.1.0':['60 new levels in five new chapters. They open once you finish Spring.','New twists: frozen tiles, lanterns in the dark and gusts of wind.','Three seals to earn on every level. Look for them on the journey map.','Players: separate progress for each person on the phone.'],
+ '1.0.0':['The first Android version, with 60 journey boards, daily and weekly boards, and family challenges.','Daily boards get harder through the week and use all 66 layouts.','Flowers and seasons are easier to spot.']};
 let upd=null,asked=false;
 window.appUpdate=(state,version,notes)=>{
   if(state==='progress'){if($('end').open)$('et').textContent='Downloading: '+version+'%';return}
@@ -548,16 +608,16 @@ function offer(now){if(!upd||!now&&(store.get('later')===day()||$('menu').open||
 function news(v){show('plum','What’s new in '+v,'',NEWS[v].map(l=>'• '+l).join('\n'),[['Close',()=>{if(g.done)menu()}]]);$('end').classList.add('notes')}
 /* After an update, the note shows once. Someone new to the game never sees it */
 function greet(){const v=app.version(),was=rec.ver;if(was===v||was&&NEWS[v]&&($('end').open||isL(g.id)))return;rec.ver=v;store.set('rec',rec);if(was&&NEWS[v])news(v)}
-function show(pic,h,t,s,btns){$('epic').innerHTML=pic[0]==='<'?pic:face(pic).html;$('eh').textContent=h;$('et').textContent=t;$('es').textContent=s;$('es').hidden=!s;
+function show(pic,h,t,s,btns){$('epic').innerHTML=pic[0]==='<'?pic:face(pic).html;$('eh').textContent=h;$('et').textContent=t;$('es').textContent=s;$('es').hidden=!s;$('seals').innerHTML='';
   $('end').classList.remove('notes');$('et').hidden=!t;$('eb').innerHTML='';btns.forEach(([l,fn],i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' go');b.textContent=l;b.onclick=()=>{if(l.endsWith(' code'))return fn(b);$('end').close();fn()};$('eb').append(b)});if(!$('end').open)$('end').showModal()}
 function win(){
   if(isZ(g.id)){g.done=1;bar();save();const was=g;snd([392,494,587]);return void setTimeout(()=>{if(g===was)nextZen()},1100)}
   buzz('big');g.done=1;bar();const daily=isD(g.id),j=isJ(g.id)&&B.n,d=g.id.slice(2),k=B.id,old=rec.best[k],isBest=!old||g.sec<old,clean=!g.hints&&!g.shuf;
-  if(isBest&&!isC(g.id))rec.best[k]=g.sec;rec.run=Math.max(rec.run,g.run||0);const gold=g.gold?.st===2,first=j&&!rec.j[j],end=j&&j%12===0;if(gold)rec.golds++;rec.wins++;rec.pairs+=B.s.length/2;if(clean)rec.clean++;if(g.x)rec.expert++;
+  if(isBest&&!isC(g.id)&&(j||!k.startsWith('j-')))rec.best[k]=g.sec;const had0=j?rec.s[j]||0:0;if(j)rec.s[j]=had0|1|(clean?2:0)|(g.sec<=target(j)?4:0);rec.run=Math.max(rec.run,g.run||0);const gold=g.gold?.st===2,first=j&&!rec.j[j],end=j&&j%12===0;if(gold)rec.golds++;rec.wins++;rec.pairs+=B.s.length/2;if(clean)rec.clean++;if(g.x)rec.expert++;
   let extra='';
   if(daily){if(d===day()&&rec.last!==d){rec.streak=rec.last===day(-1)?rec.streak+1:1;rec.last=d;rec.top=Math.max(rec.top,rec.streak)}
     const had=sealed(d.slice(0,7));rec.days[d]=1;extra=!had&&sealed(d.slice(0,7))?' You have earned the seal for '+monthName(d.slice(0,7))+'.':d===day()?' Daily streak: '+many(rec.streak,'day')+'.':''}
-  if(j){rec.j[j]=Math.max(rec.j[j]||0,clean?2:1);if(gold){extra=rec.gold[j]?' You matched the golden pair.':' The golden pair adds a detail to the scroll.';rec.gold[j]=1}if(j===JN)extra+=' You have finished the journey.';else if(end)extra+=' '+B.c.name+' complete. Next chapter: '+CH[j/12].name+'.'}
+  if(j){rec.j[j]=Math.max(rec.j[j]||0,clean?2:1);if(gold){extra=rec.gold[j]?' You matched the golden pair.':' The golden pair adds a detail to the scroll.';rec.gold[j]=1}if(end)extra+=' '+B.c.name+' complete.'+(jnow()>JN?' You have cleared all 120 levels.':j%60===0?'':' Next chapter: '+CH[j/12].name+'.')+(j===12&&first?' The Mountain chapter is open too.':'')}
   if(isW(g.id))rec.weeks[d]=1;
   store.set('rec',rec);save();
   const next=BOARDS[(BOARDS.indexOf(B)+1)%BOARDS.length],game=g;
@@ -566,7 +626,7 @@ function win(){
   setTimeout(()=>{if(g!==game)return;snd([523,659,784,1047]);show(j&&opt.twist?scroll((j-1)/12|0,first?j:0):pick(HON),pick(['Board cleared','Beautifully done','Well played']),
     `${B.s.length} tiles matched.${extra}`,
     `${time(g.sec)}${isBest&&old?', a new best':''}. ${clean?'No hints or shuffles':many(g.hints,'hint')+', '+many(g.shuf,'shuffle')}.`,
-    isW(game.id)?[['Menu',()=>menu()],['Play again',()=>open(game.id,1)]]:daily?[['Open the calendar',()=>menu('calendar')],['Menu',()=>menu()]]:j?[j<JN?['Next: '+jboard(j+1).name,()=>open('j-'+(j+1))]:['See the journey',()=>menu('journey')],['Play again',()=>open(game.id,1)],...(end?[['See the scroll',()=>menu('scrolls')]]:[])]:[['Next: '+next.name,()=>open(next.id)],['Play again',()=>open(game.id,1)]])},finale(end))}
+    isW(game.id)?[['Menu',()=>menu()],['Play again',()=>open(game.id,1)]]:daily?[['Open the calendar',()=>menu('calendar')],['Menu',()=>menu()]]:j?[jnow()<=JN?['Next: '+jboard(j%60&&isOpen(j+1)?j+1:jnow()).name,(q=>()=>open('j-'+q))(j%60&&isOpen(j+1)?j+1:jnow())]:['See the journey',()=>menu('journey')],['Play again',()=>open(game.id,1)],...(end?[['See the scroll',()=>menu('scrolls')]]:[])]:[['Next: '+next.name,()=>open(next.id)],['Play again',()=>open(game.id,1)]]);if(j)$('seals').innerHTML=sealsHtml(j)},finale(end))}
 function stuck(){bar();snd([300,220]);show('white','No pairs left','There are no free matching tiles.',opt.expert?'Expert mode has no shuffles, but you can still undo.':'A shuffle always leaves a board you can clear.',opt.expert?[['Undo',undo],['Restart this deal',again]]:[['Shuffle',shuffle],['Undo',undo]])}
 
 /* ---- The dragon: a chain of scales with a head, drawn from a list of points running head to tail ---- */
@@ -605,12 +665,28 @@ const SC=[
   extra:[()=>sun(226,72,30,'#fffdf0'),()=>lamp(144,326,.5)+lamp(192,326,.5),()=>crane(108,140,.85),()=>many2([[30,60],[80,120],[140,40],[190,150],[270,130],[20,210],[120,220],[230,240],[60,300],[290,330],[150,380],[40,400],[180,470],[110,500]],(x,y)=>`<path d="M${x-5} ${y}h10M${x-2.500} ${y-4.300}l5 8.600M${x+2.500} ${y-4.300}l-5 8.600" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>`),()=>`<path d="M0 250Q50 236 84 196M46 236Q74 240 96 230" stroke="#4a3228" stroke-width="6" fill="none" stroke-linecap="round"/>`+many2([[84,196,12],[60,220,11],[96,230,10],[34,240,12],[74,206,9]],(x,y,r)=>bloom(x,y,r,'#d8324f')),()=>crane(186,190,.6)]},
  {name:'Dragon over the Palace',base:()=>{const P=Array.from({length:44},(_,i)=>{const t=i/43;return[150+96*Math.sin(t*8.200+1.900)*(1-.25*t),92+t*250]});return`<rect width="300" height="520" fill="#3a1c36"/><rect width="300" height="300" fill="url(#dusk)"/>`+ridge(400,90,1.3,'#5c2b46')+ridge(440,60,3.300,'#43203a')+puff(60,140,1.300,'#7d4a68','#c78fa0')+puff(250,220,1.300,'#7d4a68','#c78fa0')+dragon(P,17)+puff(40,276,1.150,'#94607a','#e2b3b8')+puff(262,330,1.150,'#94607a','#e2b3b8')+puff(180,186,.7,'#a87388','#f0cbc8')+`<path d="M0 520V470H300V520Z" fill="#2a1226"/>`+hall(54,470,1,'#c9952c')+hall(246,470,1,'#c9952c')+hall(150,474,1.500,'#e0ac3a')+`<path d="M120 474h60l24 46h-108z" fill="#b9a58a"/><path d="M114 486h72M108 498h84M102 510h96" stroke="#8d7a64" stroke-width="2.500"/>`},
   extra:[()=>sun(58,72,22,'#fff2c4')+`<path d="M58 36v-10M58 118v-10M22 72h-10M104 72h-10" stroke="#ffd36a" stroke-width="3" stroke-linecap="round"/>`,()=>many2([[30,40],[70,70],[120,24],[180,40],[226,24],[20,96],[140,64],[284,150],[14,200]],(x,y)=>`<circle cx="${x}" cy="${y}" r="2" fill="#ffe9b0"/>`),()=>lamp(96,440,.75)+lamp(204,440,.75),()=>`<path d="M22 300l18 34-12 2 16 36-34-42 12-2z" fill="#ffe27a"/>`,()=>lamp(24,410,.6)+lamp(276,410,.6)+lamp(150,388,.6),()=>crane(66,226,.6)+crane(236,276,.5)]}];
+const peak=(x,y,w,h1,c,c2)=>`<rect x="${x-w}" y="${y-1}" width="${w*1.3}" height="150" fill="${c}"/><rect x="${x+w*.3}" y="${y-1}" width="${w*.7}" height="150" fill="${c2}"/><path d="M${x-w} ${y}Q${x-w*.8} ${y-h1*.5} ${x-w*.45} ${y-h1*.72}Q${x-w*.3} ${y-h1} ${x} ${y-h1}Q${x+w*.34} ${y-h1*.98} ${x+w*.42} ${y-h1*.66}Q${x+w*.85} ${y-h1*.45} ${x+w} ${y}Z" fill="${c}"/><path d="M${x+w*.05} ${y-h1*.98}Q${x+w*.36} ${y-h1*.92} ${x+w*.42} ${y-h1*.66}Q${x+w*.85} ${y-h1*.45} ${x+w} ${y}H${x+w*.3}Q${x+w*.1} ${y-h1*.5} ${x+w*.05} ${y-h1*.98}Z" fill="${c2}"/>`;
+const skiff=(x,y,s,sail)=>at2(x,y,s,`${sail?`<path d="M2-6V-66Q34-50 38-10Z" fill="${sail}"/><path d="M4-22L34-18M4-38L28-36M4-52L16-52" stroke="#8a4a24" stroke-width="1.500"/><path d="M2 0V-70" stroke="#4a3020" stroke-width="3"/>`:'<path d="M-14 0Q-14-20 6-22T26 0Z" fill="#c89a55"/>'}<path d="M-40-4Q0 12 44-6Q32 18-4 18T-40-4Z" fill="#6b4226"/>`);
+const camel=(x,y,s)=>at2(x,y,s,'<path d="M-28 26V6Q-34-6-24-12Q-18-28-9-14Q-3-10 2-14Q9-30 17-12Q24-8 24-2L32-10Q34-24 40-27L52-24L50-18L43-17Q43-4 34 6Q28 12 24 12V26H19V10H-19V26Z" fill="#8a5428"/><path d="M-12-14H10L14 2H-16Z" fill="#c2352e"/><path d="M-14-5H12" stroke="#f0b93c" stroke-width="2.500"/>');
+const burst=(x,y,r,c)=>Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return`<path d="M${x+Math.cos(a)*r*.35} ${y+Math.sin(a)*r*.35}L${x+Math.cos(a)*r} ${y+Math.sin(a)*r}" stroke="${c}" stroke-width="2.600" stroke-linecap="round"/>`}).join('')+sun(x,y,r*.12,c);
+SC.push(
+ {name:'Peaks above the Clouds',base:()=>`<rect width="300" height="520" fill="#dfe9e6"/>`+peak(70,300,46,190,'#bccdcb','#a9bebd')+peak(240,320,52,230,'#b3c7c6','#9fb7b7')+mist(230,90)+peak(150,390,58,270,'#7f9f9c','#668986')+hall(150,126,.62,'#a8423a')+peak(34,440,44,230,'#668c86','#4f746f')+peak(276,450,48,220,'#5f8580','#496d69')+`<path d="M166 200Q176 260 168 330T176 420" stroke="#f4fbfb" stroke-width="9" fill="none" stroke-linecap="round"/>`+mist(330,90)+pine(112,226,.42,'#2f554c')+pine(188,250,.4,'#2f554c')+pine(16,262,.5,'#2f554c')+pine(262,282,.5,'#2f554c')+`<path d="M0 520V440Q70 400 140 440T300 430V520Z" fill="#3d6359"/><path d="M110 520Q150 490 128 466T150 436" stroke="#d9cfae" stroke-width="9" fill="none" stroke-linecap="round"/>`+pine(46,494,1.1,'#24463d')+pine(238,500,1.25,'#24463d')+pine(204,470,.7,'#2f554c'),
+  extra:[()=>sun(66,66,26,'#e2574a'),()=>crane(222,92,.6),()=>many2([[60,150,1.2],[78,140,1],[94,152,1.1]],(x,y,s)=>gull(x,y,s)),()=>lamp(128,150,.5)+lamp(172,150,.5),()=>puff(70,350,.9,'#ffffffd0','#b5cccb')+puff(236,372,.8,'#ffffffd0','#b5cccb'),()=>crane(86,214,.45)]},
+ {name:'Boats at Dusk',base:()=>`<rect width="300" height="520" fill="#f3c79a"/><rect width="300" height="190" fill="#e79a7a" opacity=".55"/>`+sun(196,150,34,'#fff0cf')+peak(56,250,54,170,'#c08a86','#a87676')+peak(120,250,40,110,'#b07c80','#996a70')+peak(262,250,50,140,'#b98288','#a06f78')+mist(196,70)+`<rect y="246" width="300" height="274" fill="#4f7f97"/>`+many2([[20,280,70],[210,300,70],[40,340,50],[130,372,90],[24,420,80],[190,440,80],[90,486,70]],(x,y,w)=>`<path d="M${x} ${y}h${w}" stroke="#a8c9d4" stroke-width="2.500" stroke-linecap="round"/>`)+skiff(92,304,.8,'#f6e3c0')+skiff(214,372,1.15,'#d8574a')+skiff(76,436,1)+`<path d="M300 0Q236 20 230 120M300 40Q262 60 258 170M300 10Q280 60 284 200" stroke="#3e5b3a" stroke-width="3" fill="none"/>`+many2([[236,60],[231,92],[229,118],[262,90],[258,126],[257,160],[283,110],[283,150],[284,190],[250,40],[276,60]],(x,y)=>leaf(x,y,70,13,'#5d7f49')+leaf(x+9,y+8,110,12,'#6f9455'))+`<path d="M0 520V470Q60 456 96 520Z" fill="#33503d"/>`+many2([[14,470],[26,462],[40,466],[54,474]],(x,y)=>`<path d="M${x} 520Q${x-3} ${y} ${x+5} ${y-44}" stroke="#4d7048" stroke-width="3" fill="none"/>`),
+  extra:[()=>many2([[60,60,1.6],[84,74,1.3],[104,58,1.2]],(x,y,s)=>gull(x,y,s)),()=>lamp(52,414,.5)+lamp(178,356,.55),()=>koi(150,472,1,-12,'#e2562d'),()=>crane(120,130,.62),()=>koi(238,484,.85,190,'#d9921e'),()=>skiff(262,276,.45,'#f6e3c0')]},
+ {name:'Lantern Festival',base:()=>`<rect width="300" height="520" fill="#1d1a3f"/><rect width="300" height="320" fill="url(#dusk)"/>`+ridge(300,60,2.200,'#2a1c44')+hall(66,360,1.150,'#7a2f3c')+hall(238,360,1.150,'#7a2f3c')+hall(152,320,.85,'#a8423a')+`<path d="M110 372L190 372 262 520H38Z" fill="#6d5570"/><path d="M96 402h108M80 436h140M62 474h176" stroke="#533f5b" stroke-width="3"/><path d="M0 214Q80 268 150 236T300 210M0 300Q50 330 92 306M300 300Q250 332 208 306" stroke="#8d6a4a" stroke-width="2" fill="none"/>`+many2([[34,248,.72],[78,266,.85],[124,262,.7],[170,250,.8],[216,244,.72],[262,238,.85],[30,330,.7],[62,336,.6],[238,336,.6],[272,328,.7]],(x,y,s)=>lamp(x,y,s))+many2([[70,120],[140,70],[216,130],[250,60],[36,66],[180,170]],(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="17" ry="17" fill="#ffb648" opacity=".22"/><path d="M${x-8} ${y-9}Q${x} ${y-17} ${x+8} ${y-9}L${x+6} ${y+9}H${x-6}Z" fill="#ffb648"/>`),
+  extra:[()=>sun(150,122,20,'#fff2c4'),()=>burst(64,40,34,'#ff8a7a'),()=>burst(236,96,30,'#8fe0ff'),()=>lamp(100,430,1)+lamp(200,430,1),()=>many2([[110,24],[196,30],[280,140],[20,160]],(x,y)=>`<path d="M${x-6} ${y-7}Q${x} ${y-13} ${x+6} ${y-7}L${x+4} ${y+7}H${x-4}Z" fill="#ffd27a"/>`),()=>burst(150,186,24,'#ffe27a')]},
+ {name:'The Silk Road',base:()=>`<rect width="300" height="520" fill="#f7d9a0"/><rect width="300" height="200" fill="#f0a868" opacity=".45"/>`+ridge(230,70,2.900,'#d9a266')+`<path d="M20 236V196h14v-10h10v10h12v-10h10v10h12v-10h10v10h12v40Z" fill="#b8763e"/><path d="M50 236V212q10-12 20 0V236Z" fill="#7a4826"/>`+`<path d="M0 260Q80 210 170 256T300 238V520H0Z" fill="#e8b86c"/><path d="M0 330Q110 268 200 330T300 312V520H0Z" fill="#dba355"/><path d="M200 330Q250 322 300 312V400Q240 372 200 330Z" fill="#c78a40"/>`+camel(66,312,.8)+camel(136,304,.8)+camel(206,316,.8)+`<path d="M88 306L118 300M158 300L188 308" stroke="#7a4826" stroke-width="1.800"/><path d="M0 420Q90 350 190 414T300 400V520H0Z" fill="#cf9244"/><path d="M190 414Q240 412 300 400V500Q230 470 190 414Z" fill="#b57a34"/><path d="M0 500Q120 440 300 496V520H0Z" fill="#a96d2c"/>`+`<path d="M60 470Q56 430 66 400M66 400Q40 390 30 404M66 400Q50 376 32 380M66 400Q70 372 90 372M66 400Q92 392 100 408" stroke="#4c7a3f" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+  extra:[()=>sun(222,86,34,'#e2574a'),()=>many2([[80,96,1.5],[104,84,1.2],[124,98,1.1]],(x,y,s)=>gull(x,y,s)),()=>at2(232,452,1,'<path d="M-40 26L0-22L40 26Z" fill="#c2352e"/><path d="M0-22L-14 26H14Z" fill="#7a1f1c"/><path d="M-20 2L-27 26M20 2L27 26" stroke="#f0b93c" stroke-width="3"/>'),()=>camel(140,474,1.2),()=>crane(170,150,.6),()=>lamp(212,430,.4)+lamp(254,430,.4)]},
+ {name:'The Emperor’s Garden',base:()=>`<rect width="300" height="520" fill="#f3dfc0"/>`+ridge(170,80,.7,'#c3b3c9')+mist(130)+puff(50,120,.8,'#fff6e6','#d9b98c')+puff(250,96,.9,'#fff6e6','#d9b98c')+hall(150,250,2.300,'#d99a26')+hall(40,262,1.050,'#c2831f')+hall(260,262,1.050,'#c2831f')+`<path d="M0 262H300V290H0Z" fill="#e9ddc6"/><path d="M0 290H300V302H0Z" fill="#c9b796"/>`+many2(Array.from({length:13},(_,i)=>[12+i*23]),x=>`<path d="M${x} 262v28" stroke="#c9b796" stroke-width="3"/>`)+`<path d="M112 302H188L232 520H68Z" fill="#dccba8"/><path d="M106 332h88M100 364h100M92 400h116M84 440h132M76 482h148" stroke="#bda87f" stroke-width="3"/><path d="M0 302H112L68 520H0ZM188 302H300V520H232Z" fill="#6f9f6a"/><ellipse cx="34" cy="420" rx="44" ry="26" fill="#8cc3c6"/><ellipse cx="270" cy="440" rx="44" ry="26" fill="#8cc3c6"/>`+pad(28,424,16)+pad(276,446,16)+lotus(44,416,.8,'#ef86a5')+lotus(262,434,.8,'#fbd3dd')+many2([[22,352,26,'#e4577e'],[70,340,22,'#f093ab'],[232,342,24,'#f093ab'],[280,356,27,'#e4577e']],(x,y,r,c)=>`<path d="M${x} ${y+r+22}V${y}" stroke="#53382a" stroke-width="6"/><path d="${wob(x,y,r,x)}" fill="${c}"/>`)+many2([[16,346],[30,360],[66,334],[76,348],[228,336],[238,350],[274,350],[290,364]],(x,y)=>bloom(x,y,9,'#fbd3dd')),
+  extra:[()=>sun(150,50,26,'#e2574a'),()=>lamp(100,300,.8)+lamp(200,300,.8),()=>koi(30,408,.6,10,'#e2562d')+koi(272,426,.6,190,'#e2562d'),()=>crane(72,60,.6)+crane(236,150,.45),()=>lamp(94,372,1)+lamp(206,372,1),()=>at2(150,150,1,'<path d="M-6 6Q-54-34-78-14Q-50-14-30 8Q-56 2-66 16Q-40 12-14 20ZM6 6Q54-34 78-14Q50-14 30 8Q56 2 66 16Q40 12 14 20Z" fill="#d8322f"/><path d="M0 12Q-16 44-34 62M0 12Q0 50 0 72M0 12Q16 44 34 62" stroke="#e8912a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-10 14Q0-26 6-24Q16-22 14-10Q12 4 8 18Z" fill="#e8912a"/><path d="M13-16l11 4-11 3z" fill="#7a1f1c"/><circle cx="8" cy="-15" r="2" fill="#111"/><path d="M4-24Q0-36-6-36M7-24Q8-36 4-40" stroke="#d8322f" stroke-width="2.500" fill="none"/>')]});
 const goldIn=c=>Object.keys(rec.gold).filter(n=>((n-1)/12|0)===c).length;
 function scroll(c,fresh,h=''){
   const S=SC[c],was=paint;paint=true;const art=S.base()+S.extra.slice(0,goldIn(c)).map(f=>f()).join('');paint=was;
   return`<svg class="scr" viewBox="-14 -20 328 560" role="img" aria-label="${S.name}, ${Object.keys(rec.j).filter(n=>((n-1)/12|0)===c).length} of 12 pieces uncovered"><rect x="-4" y="0" width="308" height="520" fill="#8c2f2b"/><g clip-path="url(#sheet)">${art}${Array.from({length:12},(_,i)=>{const n=c*12+i+1,x=i%3*100,y=(i/3|0)*130;return rec.j[n]&&n!==fresh?'':`<g ${n===fresh?'class="lift"':''}><rect x="${x}" y="${y}" width="100.500" height="130.500" fill="${(i+(i/3|0))%2?'#eadbb9':'#e4d3ad'}"/><path d="M${x+38} ${y+53}h24v24h-24z" fill="none" stroke="#b8a273" stroke-width="2"/><text class="pl" x="${x+50}" y="${y+71}" font-size="15" fill="#9c8553">${i+1}</text></g>`}).join('')}</g><path d="M-12-12h324M-12 532h324" stroke="#5b3320" stroke-width="13" stroke-linecap="round"/><path d="M-12-12h1M311-12h1M-12 532h1M311 532h1" stroke="#d8a53a" stroke-width="16" stroke-linecap="round"/></svg>`}
 
 /* ---- Menu ---- */
+const h=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nameOf=id=>people.find(p=>p.id===id)?.name||'Player '+(id+1);
 const esc=t=>String(t).replace(/[^\w.-]/g,'');
 const mini=b=>`<svg viewBox="-.1 -.1 ${b.cw} ${b.ch}" aria-hidden="true">${b.s.map(p=>`<rect x="${p.x-b.x0-p.z*D+b.mz*D}" y="${(p.y-b.y0)*1.3-p.z*D+b.mz*D}" width=".94" height="1.24" rx=".12" fill="hsl(42 ${60+p.z*8}% ${66+p.z*7}%)" stroke="#6b4a08" stroke-width=".06"/>`).join('')}</svg>`;
 const dt=(y,m,d)=>[y,m,d].map(n=>String(n).padStart(2,'0')).join('-'),FIRST='2026-12';
@@ -620,50 +696,62 @@ const mid=id=>{const s=store.get('g:'+id);return s&&!s.done&&s.h?.length>0};
 let at='home',month=day().slice(0,7),chap=0;
 const VIEWS={
  home:['Menu',()=>{const t=day(),n=jnow(),run=rec.last===t||rec.last===day(-1)?rec.streak:0,jd=Object.keys(rec.j).length;
-  return`${app&&upd?`<button class="card" data-do="update" style="background:#8a5d00">${face('key').html}<span><b>Update ready</b>Version ${esc(upd.version)}. Tap to see what’s new</span></button>`:''}<button class="card j" data-open="j-${Math.min(n,JN)}">${face('green').html}<span><b>${n>JN?'Journey complete':jd?'Continue the journey':'Start the journey'}</b>${n>JN?'Play the last board again':'Board '+n+' of '+JN+': '+jboard(n).name}</span></button>
+  return`${app&&upd?`<button class="card" data-do="update" style="background:#8a5d00">${face('key').html}<span><b>Update ready</b>Version ${esc(upd.version)}. Tap to see what’s new</span></button>`:''}${people.length>1?`<button class="btn" data-go="people">Playing as ${h(nameOf(who))}. Change</button>`:''}<button class="card j" data-open="j-${Math.min(n,JN)}">${face('green').html}<span><b>${n>JN?'Journey complete':jd?'Continue the journey':'Start the journey'}</b>${n>JN?'Play the last board again':'Level '+((n-1)%60+1)+': '+jboard(n).name+(jd?'<br>'+jd+' of '+JN+' cleared':'')}</span></button>
   <button class="card" data-open="d-${t}">${face('plum').html}<span><b>Daily board</b>${rec.days[t]?'Done for today. Play it again?':(mid('d-'+t)?'Carry on with ':'Today: ')+dailyBoard(t).name}${run?'<br>Streak: '+many(run,'day'):''}</span></button>
   <div class="grid"><button data-open="w-${weekOf()}">${mini(wboard(weekOf()))}<b>Board of the week</b>${wboard(weekOf()).name}, ${wboard(weekOf()).s.length} tiles. ${mid('w-'+weekOf())?'In progress':rec.weeks[weekOf()]?'Cleared':'New every Monday'}</button><button data-do="zen">${mini(jboard(25))}<b>Zen</b>Board after board. No scores, times or records</button></div>
-  <div class="tabs"><button data-do="lesson">How to play</button><button data-go="journey">Journey map</button><button data-go="scrolls">Scrolls</button><button data-go="challenge">Challenge</button><button data-go="calendar">Calendar</button><button data-go="stats">Stats</button><button data-go="guide">Tile guide</button><button data-go="backup">Backup</button><button data-go="settings">Settings</button></div>
+  <div class="tabs"><button data-do="lesson">How to play</button><button data-go="journey">Journey map</button><button data-go="scrolls">Scrolls</button><button data-go="challenge">Challenge</button><button data-go="calendar">Calendar</button><button data-go="stats">Stats</button><button data-go="guide">Tile guide</button><button data-go="backup">Backup</button>${people.length>1?'':'<button data-go="people">Players</button>'}<button data-go="settings">Settings</button></div>
   <div class="row" ${isL(g.id)?'hidden style="display:none"':''}><button class="btn" data-do="again">Restart this deal</button>${isD(g.id)||isW(g.id)||isZ(g.id)||isC(g.id)?'':'<button class="btn" data-do="fresh">New deal</button>'}</div>
   <h3>Classic boards</h3><div class="grid">${BOARDS.map(b=>`<button data-open="${b.id}" data-b="${b.id}" aria-current="${g.id===b.id}">${mini(b)}<b>${b.name}</b>${b.s.length} tiles. ${mid(b.id)?'In progress':rec.best[b.id]?'Best: '+time(rec.best[b.id]):b.note}</button>`).join('')}</div>
   <p class="soft">Tap two matching tiles to remove them. A tile is free if nothing sits on top of it and its left or right side is open. Any flower matches any flower, and any season matches any season. Every deal can be cleared. Pinch to zoom in, then drag to move around.</p><p class="soft">A Titan EJ Studios game</p>`}],
- journey:['Journey',()=>{const n=jnow(),c=CH[chap];return`<div class="tabs">${CH.map((x,i)=>`<button data-chap="${i}" aria-pressed="${i===chap}">${x.name}</button>`).join('')}</div>
-  <p>${c.lv.filter((_,i)=>rec.j[chap*12+i+1]).length} of 12 cleared. Clearing a board opens the next. A gold mark means no hints or shuffles.</p>${opt.twist?'<p class="soft">In this chapter: '+['golden pairs','golden pairs and face-down tiles','golden pairs and locked tiles','golden pairs, with face-down and locked tiles by turns','golden pairs, face-down tiles and locked tiles'][chap]+'. The last board is a dragon board.</p>':''}
-  <div class="grid" data-table="${c.table}">${c.lv.map((v,i)=>{const k=chap*12+i+1,b=jboard(k),dn=rec.j[k];return`<button data-open="j-${k}" ${k>n?'disabled':''} aria-current="${k===n}">${mini(b)}<b>${i+1}. ${v.name}</b>${opt.twist&&i===11?'Dragon board, ':''}${b.s.length} tiles. ${k>n?'Locked':mid('j-'+k)?'In progress':dn?(dn>1?'<strong style="color:light-dark(#8a5d00,#f0c050)">Gold clear</strong>':'Cleared'):'Ready'}</button>`}).join('')}</div>`}],
- scrolls:['Scrolls',()=>{const got=Object.keys(rec.j).filter(n=>((n-1)/12|0)===chap).length,gd=Math.min(6,goldIn(chap));return`<div class="tabs">${CH.map((x,i)=>`<button data-chap="${i}" aria-pressed="${i===chap}">${x.name}</button>`).join('')}</div><h3>${SC[chap].name}</h3>${scroll(chap)}<p>${got} of 12 pieces uncovered, and ${gd} of 6 extra details. Each journey board uncovers a piece. Golden pairs on six different boards add all the details.</p>`}],
+ journey:['Journey',()=>{const c=CH[chap],total=Object.values(rec.s).reduce((a,v)=>a+(v&1)+(v>>1&1)+(v>>2&1),0);return`<div class="tabs">${CH.map((x,i)=>`<button data-chap="${i}" aria-pressed="${i===chap}">${x.name}</button>`).join('')}</div>
+  <p>${c.lv.filter((_,i)=>rec.j[chap*12+i+1]).length} of 12 cleared. ${chap>4&&!second()?'This journey opens when you finish Spring.':'Clearing a level opens the next.'} You have ${total} of ${JN*3} seals.</p>
+  ${opt.twist?'<p class="soft">In this chapter: '+['golden pairs','golden pairs and face-down tiles','golden pairs and locked tiles','golden pairs, with face-down and locked tiles by turns','golden pairs, face-down tiles and locked tiles','golden pairs and frozen tiles','golden pairs and gusts of wind','golden pairs and lanterns in the dark','golden pairs, with ice, wind and lanterns by turns','golden pairs, ice, wind and lanterns together'][chap]+'. The last level is a dragon board.</p>':''}
+  <div class="grid" data-table="${c.table}">${c.lv.map((v,i)=>{const k=chap*12+i+1,b=jboard(k),op=isOpen(k);return`<button data-open="j-${k}" ${op?'':'disabled'} aria-current="${op&&!rec.j[k]}">${mini(b)}<b>${i+1}. ${h(v.name)}</b>${opt.twist&&i===11?'Dragon board, ':''}${b.s.length} tiles<br>${!op?'Locked':mid('j-'+k)?'In progress':rec.j[k]?dots(k):'Ready. Target '+time(target(k))}</button>`}).join('')}</div>
+  <p class="soft">Each level has three seals: one for clearing it, one for using no hints or shuffles, and one for beating its target time. You can earn them on different goes.</p>`}],
+ people:['Players',()=>`<p>Everyone has their own progress, streaks and settings.</p>${people.map(p=>`<div class="row" style="align-items:center;flex-wrap:nowrap"><button class="btn ${p.id===who?'go':''}" data-who="${p.id}" style="flex:3 1 0;text-align:left">${h(nameOf(p.id))}${p.id===who?' (playing)':''}</button>${p.id===who?'':`<button class="btn" data-gone="${p.id}" style="flex:1 1 0">Remove</button>`}</div>`).join('')}
+  <label for="pname" style="border:0;min-height:0">${h(nameOf(who))}’s name</label><input class="field" id="pname" maxlength="16" autocomplete="off" value="${h(people.find(p=>p.id===who).name)}">
+  ${people.length<6?'<h3>Add someone</h3><input class="field" id="pnew" maxlength="16" autocomplete="off" placeholder="Their name" aria-label="New player’s name"><button class="btn go" data-do="join">Add and start</button>':''}<p id="said" role="status"></p>`],
+ scrolls:['Scrolls',()=>{const got=Object.keys(rec.j).filter(n=>((n-1)/12|0)===chap).length,gd=Math.min(6,goldIn(chap));return`<div class="tabs">${CH.map((x,i)=>`<button data-chap="${i}" aria-pressed="${i===chap}">${x.name}</button>`).join('')}</div><h3>${SC[chap].name}</h3>${scroll(chap)}<p>${got} of 12 pieces uncovered, and ${gd} of 6 extra details. Each journey level uncovers a piece. Golden pairs on six different boards add all the details.</p>`}],
  challenge:['Challenge',()=>`<p>Play the same deal as someone else and see who clears it faster. Clear it, then send them your code.</p><label for="me" style="border:0;min-height:0">Your name (optional)</label><input class="field" id="me" maxlength="12" autocomplete="off" value="${opt.name}"><h3>Start one</h3><div class="tabs">${SIZES.map(([n],i)=>`<button data-duel="${i}">${n}</button>`).join('')}</div><h3>Got a code?</h3><input class="field" id="ccode" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Challenge code" placeholder="MJ12-4F2K-215-EXAMPLE-Q"><button class="btn go" data-do="accept">Play this code</button><p id="said" role="status"></p><p class="soft">Each hint adds 15 seconds and each shuffle adds 30.</p>`],
  calendar:['Calendar',()=>{const t=day(),n=daysIn(month),lead=(new Date(month+'-01T12:00').getDay()+6)%7,got=Array.from({length:n},(_,i)=>rec.days[dt(month.slice(0,4),month.slice(5),i+1)]).filter(Boolean).length;
   return`<div class="top"><button class="btn" data-month="-1" ${month<=FIRST?'disabled style="opacity:.35"':''}>Earlier</button><h3>${monthName(month)}</h3><button class="btn" data-month="1" ${month>=t.slice(0,7)?'disabled style="opacity:.35"':''}>Later</button></div>
   <div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<span>${d}</span>`).join('')}${'<i></i>'.repeat(lead)}${Array.from({length:n},(_,i)=>{const d=dt(month.slice(0,4),month.slice(5),i+1);return`<button data-open="d-${d}" class="${rec.days[d]?'done':''} ${d===t?'now':''}" ${d>t?'disabled':''} aria-label="${i+1} ${monthName(month)}${rec.days[d]?', cleared':''}">${i+1}</button>`}).join('')}</div>
   <p>${sealed(month)?'Every day cleared. The seal for '+monthName(month)+' is yours.':got+' of '+n+' days cleared. Clear them all to earn the month’s seal.'}</p><p class="soft">Red days are done. Tap any past day to fill it in. Boards get harder from Monday to Sunday. Only the current day’s board counts towards your streak.</p>`}],
  stats:['Stats',()=>{const seals=[...new Set(Object.keys(rec.days).map(d=>d.slice(0,7)))].filter(sealed).length,run=rec.last===day()||rec.last===day(-1)?rec.streak:0;
-  return`<div class="nums">${[[rec.wins,'boards cleared'],[rec.pairs,'pairs matched'],[rec.clean,'wins without hints or shuffles'],[rec.expert,'expert wins'],[rec.golds,'golden pairs'],[rec.run,'longest match run'],[run,'day streak'],[rec.top,'longest streak'],[Object.keys(rec.j).length+'/'+JN,'journey boards'],[seals,seals===1?'monthly seal':'monthly seals'],[Object.keys(rec.weeks).length,'weekly boards']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')}</div>
+  return`<div class="nums">${[[rec.wins,'boards cleared'],[rec.pairs,'pairs matched'],[rec.clean,'wins without hints or shuffles'],[rec.expert,'expert wins'],[rec.golds,'golden pairs'],[rec.run,'longest match run'],[run,'day streak'],[rec.top,'longest streak'],[Object.keys(rec.j).length+'/'+JN,'journey levels'],[Object.values(rec.s).reduce((a,v)=>a+(v&1)+(v>>1&1)+(v>>2&1),0)+'/'+JN*3,'seals'],[seals,seals===1?'monthly seal':'monthly seals'],[Object.keys(rec.weeks).length,'weekly boards']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')}</div>
   <h3>Best times</h3><dl class="rows">${BOARDS.map(b=>`<div><dt>${b.name}</dt><dd>${rec.best[b.id]?time(rec.best[b.id]):'Not cleared yet'}</dd></div>`).join('')}</dl><p class="soft">Zen boards are not counted. ${app?'Progress is saved on this phone, and in your phone’s Google backup if that is turned on.':'Everything is saved on this device only, so make a backup now and then.'}</p>`}],
  guide:['Tile guide',()=>{const one=(f,t)=>{const F=face(f);return`<div>${F.html.replace('<svg','<svg class="'+F.cls+'"')}${t||F.name}</div>`},suit=(s,h,t)=>`<h3>${h}</h3><p class="soft">${t}</p><div class="guide">${[1,2,3,4,5,6,7,8,9].map(n=>one(s+n,String(n))).join('')}</div>`;
   return suit('dot','Dots','Also called circles. They stand for coins.')+suit('bam','Bamboo','Sticks that stand for strings of coins. The one is traditionally a bird.')+suit('man','Characters','The top character is the number. The red one below means ten thousand.')
-  +`<h3>Special tiles</h3><p class="soft">Only on journey boards. Match the two keys to open every chained tile. Green-backed tiles are face down until they are free. A glowing pair is golden.</p><div class="guide">${one('key')}</div><h3>Winds</h3><div class="guide">${['E','S','W','N'].map(f=>one(f)).join('')}</div><h3>Dragons</h3><div class="guide wide">${one('red','<b>Red dragon</b><br>The character for centre')+one('green','<b>Green dragon</b><br>Prosperity')+one('white','<b>White dragon</b><br>An empty frame')}</div>
+  +`<h3>Special tiles</h3><p class="soft">Only on journey boards. Match the two keys to open every chained tile. Match the two lanterns to light the dark ones. Frozen tiles thaw when you match a tile beside them. Green-backed tiles are face down until they are free. A glowing pair is golden.</p><div class="guide">${one('key')+one('lamp')}</div><h3>Winds</h3><div class="guide">${['E','S','W','N'].map(f=>one(f)).join('')}</div><h3>Dragons</h3><div class="guide wide">${one('red','<b>Red dragon</b><br>The character for centre')+one('green','<b>Green dragon</b><br>Prosperity')+one('white','<b>White dragon</b><br>An empty frame')}</div>
   <h3>Flowers</h3><p class="soft">Lilac, marked Fl. Known in Chinese art as the Four Gentlemen. Any flower matches any other.</p><div class="guide wide">${one('plum','<b>Plum blossom</b><br>Perseverance')+one('orchid','<b>Orchid</b><br>Refinement')+one('mum','<b>Chrysanthemum</b><br>Long life')+one('grove','<b>Bamboo plant</b><br>Resilience')}</div>
   <h3>Seasons</h3><p class="soft">Yellow, marked Se. Any season matches any other.</p><div class="guide">${SEAS.map(f=>one(f)).join('')}</div>`}],
- backup:['Backup',()=>`<h3>Your code</h3><p class="soft">Holds your journey, calendar, stats and settings. Keep it somewhere safe, such as a message to yourself. Boards you are part-way through are not included.</p><textarea id="code" readonly aria-label="Your backup code"></textarea><div class="row"><button class="btn go" data-do="copy">Copy code</button>${app?'<button class="btn" data-do="share">Share code</button>':''}</div>
+ backup:['Backup',()=>`<h3>Your code</h3><p class="soft">Holds ${people.length>1?h(nameOf(who))+'’s':'your'} journey, calendar, stats and settings. Keep it somewhere safe, such as a message to yourself. Boards you are part-way through are not included.</p><textarea id="code" readonly aria-label="Your backup code"></textarea><div class="row"><button class="btn go" data-do="copy">Copy code</button>${app?'<button class="btn" data-do="share">Share code</button>':''}</div>
   <h3>Restore</h3><p class="soft">Paste a code here. It is added to what is on this device, keeping the best of both, so nothing is lost.</p><textarea id="paste" aria-label="Paste a backup code" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="btn" data-do="restore">Restore</button><p id="said" role="status"></p>`],
  settings:['Settings',()=>{const sw=(k,l,n)=>`<label for="o-${k}"><span>${l}${n?`<br><span class="soft" style="font-weight:400">${n}</span>`:''}</span><input type="checkbox" id="o-${k}" data-opt="${k}" ${opt[k]?'checked':''}></label>`,seg=(k,v)=>`<div class="tabs">${v.map(([x,l])=>`<button data-set="${k}:${x}" aria-pressed="${opt[k]===x}">${l}</button>`).join('')}</div>`;
   return`<h3>Table</h3>${seg('table',[['auto','By chapter'],['jade','Jade'],['rosewood','Rosewood'],['midnight','Midnight']])}<h3>Tiles</h3>${seg('tiles',[['ivory','Ivory'],['black','Black']])}${seg('set',[['classic','Traditional'],['plain','Plain'],['painted','Painted']])}<h3>Buttons</h3>${seg('hand',[['right','Right-handed'],['left','Left-handed']])}<p class="soft">On a wide screen this chooses which side the buttons sit on. On a phone held upright it reverses their order.</p>
-  <div>${sw('twist','Journey twists','Golden pairs, face-down and locked tiles, dragon boards. Changes from the next deal')+sw('big','Large print','Bigger numbers and stronger contrast')+sw('dim','Dim blocked tiles')+sw('warn','Dead-end warning','Tells you when the board can no longer be cleared')+sw('expert','Expert mode','No hints, shuffles, warnings or auto-finish')+(app?sw('buzz','Vibration','A small tap when tiles match'):'')+sw('snd','Sounds')+sw('music','Music','Slow plucked strings')}${app?`<label for="remind"><span>Daily reminder<br><span class="soft" style="font-weight:400">Only if you have not played the daily board</span></span><input type="checkbox" id="remind" ${app.reminder()?'checked':''}></label>${app.reminder()?`<label for="remindat">Remind me at<input class="field" style="width:130px" type="time" id="remindat" value="${app.reminder()}"></label>`:''}`:''}</div>${app?`<h3>About</h3><p class="soft">Tile &amp; Error ${esc(app.version())}</p><div class="row">${app.canUpdate()?'<button class="btn" data-do="check">Check for updates</button>':''}${NEWS[app.version()]?'<button class="btn" data-do="news">What’s new</button>':''}<button class="btn" data-do="report">Report a problem</button></div><p class="soft">Report a problem opens an email with your app version and phone model filled in. Nothing is sent until you press send.</p>`:''}`}]};
+  <div>${sw('twist','Journey twists','Golden pairs, ice, lanterns, wind, dragon boards and more. Changes from the next deal')+sw('big','Large print','Bigger numbers and stronger contrast')+sw('dim','Dim blocked tiles')+sw('warn','Dead-end warning','Tells you when the board can no longer be cleared')+sw('expert','Expert mode','No hints, shuffles, warnings or auto-finish')+(app?sw('buzz','Vibration','A small tap when tiles match'):'')+sw('snd','Sounds')+sw('music','Music','Slow plucked strings')}${app?`<label for="remind"><span>Daily reminder<br><span class="soft" style="font-weight:400">Only if you have not played the daily board</span></span><input type="checkbox" id="remind" ${app.reminder()?'checked':''}></label>${app.reminder()?`<label for="remindat">Remind me at<input class="field" style="width:130px" type="time" id="remindat" value="${app.reminder()}"></label>`:''}`:''}</div>${app?`<h3>About</h3><p class="soft">Tile &amp; Error ${esc(app.version())}</p><div class="row">${app.canUpdate()?'<button class="btn" data-do="check">Check for updates</button>':''}${NEWS[app.version()]?'<button class="btn" data-do="news">What’s new</button>':''}<button class="btn" data-do="report">Report a problem</button></div><p class="soft">Report a problem opens an email with your app version and phone model filled in. Nothing is sent until you press send.</p>`:''}`}]};
 function draw(v,keep){at=v;$('mh').textContent=VIEWS[v][0];$('view').innerHTML=VIEWS[v][1]();$('back').style.visibility=v==='home'?'hidden':'';if(!keep)$('menu').scrollTop=0;if(v==='backup')pack().then(c=>{if($('code'))$('code').value=c})}
 function menu(v='home'){month=day().slice(0,7);chap=isJ(g.id)?(B.n-1)/12|0:(Math.min(jnow(),JN)-1)/12|0;draw(v);if(!$('menu').open)$('menu').showModal();$('menu').scrollTop=0}
 function again(){while(g.h.length)back();if(g.gold)g.gold={k:g.gold.k,st:0};run=0;g.run=0;g.sec=g.hints=g.shuf=g.done=0;g.x=opt.expert?1:0;sel=-1;clearHint();paintAll();save();think();toast('Back to the start.')}
 $('view').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;const d=b.dataset,shut=()=>$('menu').close();
   if(d.open){shut();open(d.open)}else if(d.go)draw(d.go);else if(d.chap){chap=+d.chap;draw(at,1)}else if(d.duel){shut();challenge('c-'+pick(SIZES[+d.duel][1])+'-'+(Math.random()*46656|0).toString(36))}
   else if(d.do==='accept'){const r=readCode($('ccode').value);if(!r)$('said').textContent='That code does not look right. Check each letter and number.';else{shut();challenge(r.id,{sec:r.sec,name:r.name})}}else if(d.month){month=shift(month,+d.month);draw('calendar',1)}
-  else if(d.do==='again'){shut();again()}else if(d.do==='zen'){shut();zen()}else if(d.do==='lesson'){shut();lesson()}
+  else if(d.do==='again'){shut();again()}else if(d.who){shut();swap(+d.who)}else if(d.gone){if(b.dataset.sure){remove(+d.gone);draw('people',1)}else{b.dataset.sure=1;b.textContent='Delete all?';$('said').textContent='This deletes '+nameOf(+d.gone)+'’s progress for good. Tap again to do it.'}}
+  else if(d.do==='join'){const n=$('pnew').value.trim();if(!n)$('said').textContent='Type a name first.';else{const id=Math.max(...people.map(p=>p.id))+1;people.push({id,name:n});shut();swap(id);opt.name=n.replace(/[^A-Za-z]/g,'').slice(0,12);store.set('opt',opt)}}
+  else if(d.do==='zen'){shut();zen()}else if(d.do==='lesson'){shut();lesson()}
   else if(d.do==='copy'){const c=$('code');c.select();const ok=()=>{b.textContent='Copied'},no=()=>{b.textContent='Selected. Use your phone’s copy'};copyText(c.value).then(ok,no)}
   else if(d.do==='share')app.share($('code').value)
   else if(d.do==='update')offer(true);else if(d.do==='check'){asked=true;b.textContent='Checking';app.checkUpdate()}else if(d.do==='news'){shut();news(app.version())}else if(d.do==='report')app.report()
-  else if(d.do==='restore')unpack($('paste').value).then(o=>{merge(o);look();$('said').textContent='Restored. '+Object.keys(rec.j).length+' journey boards and '+many(Object.keys(rec.days).length,'daily board')+' on this device now.';pack().then(c=>$('code').value=c)},()=>{$('said').textContent='That code is not complete. Check that you copied all of it.'})
+  else if(d.do==='restore')unpack($('paste').value).then(o=>{merge(o);look();$('said').textContent='Restored. '+Object.keys(rec.j).length+' journey levels and '+many(Object.keys(rec.days).length,'daily board')+' on this device now.';pack().then(c=>$('code').value=c)},()=>{$('said').textContent='That code is not complete. Check that you copied all of it.'})
   else if(d.do==='fresh'){shut();open(g.id,1);toast('New deal.')}
   else if(d.set){const[k,v]=d.set.split(':');opt[k]=v;store.set('opt',opt);look();draw('settings',1)}};
 $('view').onchange=e=>{if(e.target.id==='remind')return app.setReminder(e.target.checked?'19:00':'');if(e.target.id==='remindat'){if(e.target.value)app.setReminder(e.target.value);return}
+  if(e.target.id==='pname'){people.find(p=>p.id===who).name=e.target.value.trim();bare.set('people',people);return draw('people',1)}
   if(e.target.id==='me'){e.target.value=opt.name=e.target.value.replace(/[^A-Za-z]/g,'').slice(0,12);return store.set('opt',opt)}const k=e.target.dataset.opt;if(!k)return;opt[k]=e.target.checked;store.set('opt',opt);if(k==='expert'&&!opt.expert)g.x=0;look();status();if(k==='music')tune();if(k==='expert'||k==='warn')think()};
+/* Changing player: save this one's board, then load everything of the other's */
+function swap(id){if(id===who)return;save();who=id;bare.set('people',people);bare.set('who',who);loadPerson();$('tip').hidden=true;noting='';bar();tune();begin()}
+function remove(id){if(id===who)return;people=people.filter(p=>p.id!==id);bare.set('people',people);const mine=k=>id?k.startsWith('tae:p'+id+':'):k.startsWith('tae:')&&!/^tae:(p\d+:|people$|who$)/.test(k);
+  bare.del(pre(id)+'rec');bare.del(pre(id)+'opt');try{Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k))}catch{}}
 $('back').onclick=()=>draw('home');$('close').onclick=()=>$('menu').close();
 $('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
 /* Closing the result with the phone's back gesture still leaves somewhere to go */
@@ -678,6 +766,7 @@ function merge(o){ /* Every value is checked, since a code could have been typed
   for(const k of['wins','clean','expert','pairs','top','golds','run'])rec[k]=Math.max(rec[k],num(q[k]));
   for(const[k,v]of Object.entries(obj(q.best)))if(/^[a-z]+(-[\d-]+)?$/.test(k)&&num(v))rec.best[k]=Math.min(rec.best[k]||1e7,num(v));
   for(const[k,v]of Object.entries(obj(q.j)))if(+k>=1&&+k<=JN&&Number.isInteger(+k)&&num(v))rec.j[+k]=Math.max(rec.j[+k]||0,Math.min(2,num(v)));
+  for(const k in rec.j)rec.s[k]=(rec.s[k]||0)|1|(rec.j[k]>1?2:0);for(const[k,v]of Object.entries(obj(q.s)))if(rec.j[k]&&num(v))rec.s[k]|=num(v)&7;
   for(const[k,v]of Object.entries(obj(q.gold)))if(+k>=1&&+k<=JN&&Number.isInteger(+k)&&v)rec.gold[+k]=1;
   for(const s of['days','weeks'])for(const k in obj(q[s]))if(D8.test(k)&&k<=day())rec[s][k]=1;
   if(D8.test(q.last)&&q.last<=day()&&(q.last>rec.last||q.last===rec.last&&num(q.streak)>rec.streak)){rec.last=q.last;rec.streak=num(q.streak)}rec.top=Math.max(rec.top,rec.streak);
@@ -702,17 +791,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&g)save()})
 
 /* ---- Start ---- */
 $('tip').lastElementChild.onclick=()=>{if(noting){rec.met[noting]=1;store.set('rec',rec);return meet()}$('tip').hidden=true;leave()};
-try{const wk='tae:g:w-'+weekOf();Object.keys(localStorage).filter(k=>k.startsWith('tae:g:w-')&&k!==wk).forEach(k=>localStorage.removeItem(k))}catch{}
-try{Object.keys(localStorage).filter(k=>k.startsWith('tae:g:d-')&&k!=='tae:g:d-'+day()&&!mid(k.slice(6))).forEach(k=>localStorage.removeItem(k))}catch{}
+try{const wk='tae:'+pre()+'g:w-'+weekOf();Object.keys(localStorage).filter(k=>k.startsWith('tae:'+pre()+'g:w-')&&k!==wk).forEach(k=>localStorage.removeItem(k))}catch{}
+try{Object.keys(localStorage).filter(k=>k.startsWith('tae:'+pre()+'g:d-')&&k!=='tae:'+pre()+'g:d-'+day()&&!mid(k.slice(6+pre().length))).forEach(k=>localStorage.removeItem(k))}catch{}
+/* Opens the current player's board, or the lesson if they are new */
+function begin(){const c=store.get('cur');if(!c&&!rec.wins)return lesson();start()}
 function start(d){
-  const s=d&&d.g,cur=store.get('cur');let id=s?s.id:cur;
+  const s=d&&d.who===who&&d.g,cur=store.get('cur');let id=s?s.id:cur;
   if(!id&&!s)id='j-'+Math.min(jnow(),JN);if(!id||(isD(id)&&id!=='d-'+day()&&!s&&!mid(id))||isW(id)&&id!=='w-'+weekOf()||!boardOf(id))id='brew';
   if(isL(id)||!cur&&!s&&!rec.wins)return lesson();open(id,0,s)}
 /* Called by the app: the back button (true when the game dealt with it), reminder changes and the reminder's tap */
 window.appBack=()=>{if($('end').open){$('end').close();if(isL(g.id))leave();else if(g.done)menu();return true}if($('menu').open){if(at==='home')$('menu').close();else draw('home');return true}if(V.s>1.01){zoom(1);return true}return false};
 window.appReminder=()=>{if($('menu').open&&at==='settings')draw('settings',1)};
 window.appDaily=()=>{for(const d of[$('end'),$('menu')])if(d.open)d.close();open('d-'+day())};
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({g}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({g,who}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 if(app)setTimeout(greet,700);
 }

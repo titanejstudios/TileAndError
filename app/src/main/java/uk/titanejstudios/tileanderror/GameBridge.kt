@@ -30,11 +30,11 @@ class GameBridge(private val activity: MainActivity, private val updater: Update
     /** Keeps a copy of the progress and settings where Google's backup can include it. */
     @JavascriptInterface
     fun save(key: String, json: String) {
-        if (key in Progress.KEYS) progress.edit().putString(key, json).apply()
+        if (Progress.keeps(key)) progress.edit().putString(key, json).apply()
     }
 
     @JavascriptInterface
-    fun load(key: String): String = if (key in Progress.KEYS) progress.getString(key, "") ?: "" else ""
+    fun load(key: String): String = if (Progress.keeps(key)) progress.getString(key, "") ?: "" else ""
 
     @JavascriptInterface
     fun buzz(kind: String) {

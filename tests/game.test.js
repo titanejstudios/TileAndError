@@ -73,10 +73,12 @@ test('the first 400 tray levels can be cleared with room to spare, and are the s
   const again = new Function('performance', logic + ';return{tpick}')(performance);
   for (let n = 1; n <= 400; n++) {
     const s = G.tboard(n).s, { o, flag, seq } = G.tpick(n, 0, true), on = new Uint8Array(s.length).fill(1), tray = [];
-    assert.ok(s.length % 2 === 0 && s.length >= 24 && s.length <= 90, `Tray ${n} has ${s.length} tiles`);
+    assert.ok(s.length % 2 === 0 && s.length >= 30 && s.length <= 96, `Tray ${n} has ${s.length} tiles`);
     assert.ok(Math.max(...s.map(p => p.x)) - Math.min(...s.map(p => p.x)) <= 4, `Tray ${n} is too wide`);
+    for (const t of s) if (t.z) assert.ok(s.some(u => u.z === t.z - 1 && Math.abs(u.x - t.x) < 1 && Math.abs(u.y - t.y) < 1), `Tray ${n} has a floating tile`);
+    for (const a of s) for (const b of s) assert.ok(a === b || a.z !== b.z || Math.abs(a.x - b.x) >= 1 || Math.abs(a.y - b.y) >= 1, `Tray ${n} has two tiles in one place`);
     for (const i of seq) {
-      assert.ok(on[i] && !s[i].up.some(j => on[j]), `Tray ${n}`); on[i] = 0;
+      assert.ok(on[i] && isFree(s, on, i), `Tray ${n}`); on[i] = 0;
       const at = tray.indexOf(o[i]); if (at < 0) tray.push(o[i]); else tray.splice(at, 1);
       assert.ok(tray.length < G.SLOTS, `Tray ${n} fills up`);
     }

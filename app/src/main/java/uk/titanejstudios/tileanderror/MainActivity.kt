@@ -106,7 +106,9 @@ class MainActivity : ComponentActivity() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                     assets.shouldInterceptRequest(request.url)
 
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
+                // The game can reload itself, but nothing can take the player anywhere else.
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+                    request.url.toString().substringBefore('#') != GAME
 
                 override fun onPageFinished(view: WebView, url: String) {
                     pageReady = true

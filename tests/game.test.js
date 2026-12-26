@@ -4,7 +4,7 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const page = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/index.html'), 'utf8');
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
 const logic = script.slice(script.indexOf('/* ---- Tiles:'), script.indexOf('/* ---- Game state'));
-const G = new Function('performance', logic + ';return{BOARDS,jboard,wboard,dealFor,jdeal,rngOf,mk,SEEDS,solver,DAYS,DSEED,CSEED,WSEED,WEEK1,eboard,epick}')(performance);
+const G = new Function('performance', logic + ';return{BOARDS,jboard,wboard,dealFor,jdeal,rngOf,mk,SEEDS,solver,DAYS,DSEED,CSEED,WSEED,WEEK1,eboard,epick,tboard,tpick,SLOTS}')(performance);
 
 const isFree = (s, on, i) => !s[i].up.some(j => on[j]) && !(s[i].ice && s[i].ice.every(j => on[j])) && (!s[i].l.some(j => on[j]) || !s[i].r.some(j => on[j]));
 
@@ -67,6 +67,23 @@ test('the first 400 endless levels can be cleared, look right and are the same e
     if (n % 40 === 0) { const x = again.epick(n, 0, true); assert.deepStrictEqual([{ ...x.o }, x.flag], [{ ...o }, flag]); }
   }
   assert.ok(seen.size >= 395, `only ${seen.size} different layouts`);
+});
+
+test('the first 400 tray levels can be cleared with room to spare, and are the same every time', () => {
+  const again = new Function('performance', logic + ';return{tpick}')(performance);
+  for (let n = 1; n <= 400; n++) {
+    const s = G.tboard(n).s, { o, flag, seq } = G.tpick(n, 0, true), on = new Uint8Array(s.length).fill(1), tray = [];
+    assert.ok(s.length % 2 === 0 && s.length >= 24 && s.length <= 90, `Tray ${n} has ${s.length} tiles`);
+    assert.ok(Math.max(...s.map(p => p.x)) - Math.min(...s.map(p => p.x)) <= 4, `Tray ${n} is too wide`);
+    for (const i of seq) {
+      assert.ok(on[i] && !s[i].up.some(j => on[j]), `Tray ${n}`); on[i] = 0;
+      const at = tray.indexOf(o[i]); if (at < 0) tray.push(o[i]); else tray.splice(at, 1);
+      assert.ok(tray.length < G.SLOTS, `Tray ${n} fills up`);
+    }
+    assert.ok(!on.some(Boolean) && !tray.length);
+    if (n < 8) assert.deepStrictEqual(flag, {});
+    if (n % 40 === 0) { const x = again.tpick(n, 0, true); assert.deepStrictEqual(x, { o, flag, seq }); }
+  }
 });
 
 test('every board has an even number of tiles and nothing floating', () => {

@@ -64,6 +64,8 @@ svg .pl{font-family:Cabin,"Gill Sans",sans-serif;font-weight:700;text-anchor:mid
 .t.gust{animation:gust .55s}@keyframes gust{0%{transform:translate(-14px,-6px) rotate(-14deg);opacity:.2}60%{transform:translate(5px,2px) rotate(5deg)}}
 .seals{display:flex;justify-content:center;gap:14px;text-align:center;font-size:14px;line-height:1.2}.seals div{width:92px}.seals i{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 5px;border-radius:9px;border:2px dashed var(--line);color:var(--soft);font:normal 26px/1 "Noto Serif TC",serif}.seals .on i{background:var(--red);border:2px solid var(--red);color:#fff;transform:rotate(-4deg)}
 .dots{display:inline-flex;gap:4px;vertical-align:-1px}.dots i{width:11px;height:11px;border-radius:3px;border:1.5px solid var(--soft)}.dots .on{background:var(--red);border-color:var(--red)}
+.blue{--tr:#c0141c;--tg:#0b5f33;--tb:#123a8c;--ti:#0c1d33;--ts:#5b4630}.blue .t{background:linear-gradient(160deg,#74d2fb,#2f9ee8);box-shadow:inset 0 0 0 1px #a9e4ff,calc(var(--w)*.05) calc(var(--w)*.05) 0 #1c7ccb,calc(var(--w)*.1) calc(var(--w)*.1) 0 #0f5596,calc(var(--w)*.17) calc(var(--w)*.19) 3px #0006}.blue .flo{background:linear-gradient(160deg,#e3d1ff,#b795ee)}.blue .sea{background:linear-gradient(160deg,#ffeaa0,#f7c64c)}
+.intray .t{transition:transform .12s,left .2s ease-out,top .2s ease-out}#slots{position:absolute;display:none;border-radius:calc(var(--w)*.2);background:var(--deep);box-shadow:inset 0 3px 9px #0007,0 0 0 calc(var(--w)*.05) #e0ac3a;grid-template-columns:repeat(4,1fr)}.intray #slots{display:grid}#slots i{border-left:1px solid #ffffff26}#slots i:first-child{border:0}#slots.full{animation:shake .25s 3;box-shadow:inset 0 3px 9px #0007,0 0 0 calc(var(--w)*.05) #e0342c}
 .t.gold:not(.sel){box-shadow:inset 0 0 0 4px #f2b01e,0 0 calc(var(--w)*.35) calc(var(--w)*.1) #ffd34d,calc(var(--w)*.1) calc(var(--w)*.1) 0 var(--side)}
 .t.gold::after{content:attr(data-g);position:absolute;right:-6%;top:-6%;width:26px;height:26px;border-radius:50%;background:#b8232a;color:#fff;font:700 15px/26px Cabin,sans-serif;text-align:center;z-index:2}
 .runs{position:absolute;z-index:90002;transform:translate(-50%,-50%);font:calc(16px + var(--r)*2px)/1 var(--display);color:#fff;text-shadow:0 2px 0 #0008,0 0 12px #000a;white-space:nowrap;pointer-events:none;animation:runs 1s forwards}@keyframes runs{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%)}}
@@ -190,13 +192,28 @@ const SUITS={
  dot:['dots',n=>DOTS[n].map(([x,y],i)=>dot(n===1?33:36+x*13,n===1?43:13+y*52,DR[n],n===1?RED:[GRN,BLU,RED][(n===7&&i<3)||n===3?i%3:n===5&&i===2||n===9&&i%3===1?2:n===6&&i<2||n===4&&i%3===0||n===2&&!i?0:1])).join('')],
  bam:['bamboo',n=>n===1?bird:n===5?[[25,0],[47,0],[25,1],[47,1]].map(([x,r])=>stick(x,10+r*31,27,r?BLU:GRN)).join('')+stick(36,25,27,RED):BAM[n].map(([c,r],k,a)=>{const h=a.length===2?27:18;return Array.from({length:c},(_,i)=>stick(36+(i-(c-1)/2)*(c===4?10:12.5),10+k*(h+4),h,r?RED:k%2?BLU:GRN)).join('')}).join('')],
  man:['characters',n=>han(HAN[n-1],35,37,30,INK)+han('萬',35,70,30,RED)]};
+/* The picture set: bright drawings in place of the characters suit. Three more are only used in Tray */
+const ART={
+ man1:['Lion mask',()=>'<path d="M30 8Q8 8 7 32Q2 34 5 42Q9 46 12 45Q16 68 30 70Q44 68 48 45Q51 46 55 42Q58 34 53 32Q52 8 30 8Z" fill="#d62f2f"/><path d="M8 30Q14 16 24 24Q30 28 36 24Q46 16 52 30Q46 26 38 30Q30 33 22 30Q14 26 8 30Z" fill="#fff"/><circle cx="20" cy="37" r="7" fill="#fff"/><circle cx="40" cy="37" r="7" fill="#fff"/><circle cx="21" cy="38" r="3.600" fill="#111"/><circle cx="39" cy="38" r="3.600" fill="#111"/><path d="M24 46Q30 40 36 46Q35 51 30 51T24 46Z" fill="#f5b829"/><path d="M14 53Q30 60 46 53Q44 67 30 68T14 53Z" fill="#5c0f14"/><path d="M17 55l4 1v4zM43 55l-4 1v4z" fill="#fff"/><path d="M26 63q4-3 8 0v5h-8z" fill="#f47c7c"/><path d="M30 4l5 8-5 8-5-8z" fill="#f5b829"/><circle cx="30" cy="12" r="2.600" fill="#2a9d8f"/>'],
+ man2:['Fan',()=>'<path d="M30 66L3 34Q30 2 57 34Z" fill="#e2453c"/><path d="M30 66L13 46Q30 28 47 46Z" fill="#f7e3bb"/><path d="M30 66L3 34M30 66L11 24M30 66L21 18M30 66V16M30 66L39 18M30 66L49 24M30 66L57 34" stroke="#8c1d1d" stroke-width="1.800"/><circle cx="30" cy="66" r="4" fill="#f5b829"/><path d="M30 68q-3 5 0 8" stroke="#f5b829" stroke-width="2.500" fill="none"/>'+petals(5,30,30,4,4,3.4,'#ffd9e0',['#f5b829',2.2])],
+ man3:['Teapot',()=>'<path d="M45 34Q60 32 56 46T42 55" fill="none" stroke="#f5b829" stroke-width="5"/><path d="M15 46L3 33l5-4 13 10z" fill="#2f63b8"/><ellipse cx="29" cy="46" rx="19" ry="17" fill="#f4f8ff"/><path d="M12 40Q29 48 46 40M12 53Q29 61 46 53" stroke="#2f63b8" stroke-width="2.500" fill="none"/><path d="M17 31Q29 20 41 31Z" fill="#2f63b8"/><circle cx="29" cy="22" r="4" fill="#f5b829"/><path d="M20 63h18v4H20z" fill="#2f63b8"/>'+petals(5,29,48,4,4,3.2,'#2f63b8',['#f5b829',2])],
+ man4:['Koi',()=>'<path d="M30 60Q14 62 10 74Q24 70 30 66Q36 70 50 74Q46 62 30 60Z" fill="#f0622d"/><path d="M14 30L4 40L15 42ZM46 30L56 40L45 42Z" fill="#f79a6b"/><path d="M30 4Q48 12 46 34Q44 54 30 66Q16 54 14 34Q12 12 30 4Z" fill="#fff7ee"/><path d="M30 4Q42 9 45 22Q36 28 26 22Q18 18 20 9Q25 5 30 4ZM17 34Q28 30 34 38Q32 48 22 50Q17 43 17 34ZM40 44Q36 48 36 56L41 49Z" fill="#f0622d"/><circle cx="22" cy="15" r="2.400" fill="#111"/><circle cx="38" cy="15" r="2.400" fill="#111"/>'],
+ man5:['Panda',()=>'<circle cx="13" cy="20" r="9" fill="#1f2430"/><circle cx="47" cy="20" r="9" fill="#1f2430"/><ellipse cx="30" cy="38" rx="25" ry="23" fill="#fff"/><ellipse cx="19" cy="37" rx="7" ry="8.500" fill="#1f2430" transform="rotate(24 19 37)"/><ellipse cx="41" cy="37" rx="7" ry="8.500" fill="#1f2430" transform="rotate(-24 41 37)"/><circle cx="20" cy="36" r="2.600" fill="#fff"/><circle cx="40" cy="36" r="2.600" fill="#fff"/><path d="M25 46Q30 43 35 46Q34 50 30 50T25 46Z" fill="#1f2430"/><path d="M30 50v3q-4 4-8 1M30 53q4 4 8 1" stroke="#1f2430" stroke-width="2" fill="none"/><path d="M6 70L54 60" stroke="#3b9a45" stroke-width="6"/><path d="M20 63l2 7M38 59l2 7" stroke="#1f6b2c" stroke-width="2"/><path d="M50 62Q58 50 56 46Q46 52 48 62Z" fill="#6cc24a"/>'],
+ man6:['Crane',()=>'<circle cx="30" cy="28" r="23" fill="#f0533f"/><path d="M12 50Q14 30 30 34Q42 36 46 48Q38 58 24 58T12 50Z" fill="#fff"/><path d="M12 50Q18 44 30 48Q24 58 14 60Z" fill="#1f2430"/><path d="M42 42Q46 30 40 24Q36 16 44 12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M41 26Q37 19 42 14" stroke="#1f2430" stroke-width="2.500" fill="none"/><path d="M46 10l12 3-12 3z" fill="#e8a21f"/><path d="M41 9q4-3 6 1" stroke="#d62f2f" stroke-width="3.500" fill="none"/><path d="M27 57v17M34 56v18M27 74h-5M34 74h-5" stroke="#1f2430" stroke-width="2.200"/>'],
+ man7:['Parasol',()=>'<path d="M30 30V70" stroke="#7a4a22" stroke-width="4"/><path d="M30 8Q56 12 58 38Q50 33 44 38Q37 33 30 38Q23 33 16 38Q10 33 2 38Q4 12 30 8Z" fill="#8a3fc0"/><path d="M30 8Q20 18 16 38Q23 33 30 38ZM30 8Q50 16 58 38Q50 33 44 38Q42 18 30 8Z" fill="#b46be0"/><path d="M30 3v6" stroke="#f5b829" stroke-width="4" stroke-linecap="round"/><path d="M4 33Q30 18 56 33" stroke="#f5b829" stroke-width="2.200" fill="none"/><path d="M24 70h12" stroke="#f5b829" stroke-width="4" stroke-linecap="round"/>'],
+ man8:['Drum',()=>'<path d="M8 66L52 20M52 66L8 20" stroke="#c98a3c" stroke-width="4" stroke-linecap="round"/><path d="M9 28Q4 42 9 58Q30 70 51 58Q56 42 51 28Z" fill="#d62f2f"/><ellipse cx="30" cy="28" rx="21" ry="9" fill="#fbeccb"/><ellipse cx="30" cy="28" rx="21" ry="9" fill="none" stroke="#f5b829" stroke-width="3"/><path d="M9 55Q30 67 51 55" stroke="#f5b829" stroke-width="3" fill="none"/><g fill="#f5b829"><circle cx="13" cy="37" r="1.800"/><circle cx="22" cy="41" r="1.800"/><circle cx="30" cy="42" r="1.800"/><circle cx="38" cy="41" r="1.800"/><circle cx="47" cy="37" r="1.800"/></g><circle cx="30" cy="52" r="5" fill="#f5b829"/>'],
+ man9:['Dumplings',()=>'<path d="M8 30q4-5 0-10M30 22q4-5 0-10M50 28q4-5 0-10" stroke="#ffffffc0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M5 46H55V60Q55 70 45 70H15Q5 70 5 60Z" fill="#c98a3c"/><path d="M5 52H55M5 61H55" stroke="#8c5a20" stroke-width="2.500"/><ellipse cx="30" cy="46" rx="25" ry="9" fill="#a86c2a"/>'+[[17,41],[43,41],[30,45]].map(([x,y])=>`<path d="M${x-11} ${y+3}Q${x-10} ${y-10} ${x} ${y-12}Q${x+10} ${y-10} ${x+11} ${y+3}Q${x} ${y+9} ${x-11} ${y+3}Z" fill="#fff8ea"/><path d="M${x} ${y-12}q-4 5-5 10M${x} ${y-12}q0 5 0 10M${x} ${y-12}q4 5 5 10" stroke="#d9c39a" stroke-width="1.600" fill="none"/>`).join('')],
+ peach:['Peach',()=>'<path d="M30 68Q4 58 7 34Q12 16 30 24Q48 16 53 34Q56 58 30 68Z" fill="#ff9d8a"/><path d="M30 68Q56 58 53 34Q49 20 36 22Q46 40 30 68Z" fill="#f2647a"/><path d="M30 24Q24 44 30 62" stroke="#d9465f" stroke-width="2" fill="none"/><path d="M30 24V12" stroke="#6b4226" stroke-width="4" stroke-linecap="round"/><path d="M30 18Q10 20 8 6Q26 4 30 18ZM31 17Q40 2 54 10Q48 22 31 17Z" fill="#3b9a45"/>'],
+ ingot:['Gold ingot',()=>'<circle cx="30" cy="27" r="16" fill="#ffd75a"/><circle cx="30" cy="27" r="16" fill="none" stroke="#d9961c" stroke-width="3"/><path d="M25 22h10v10H25z" fill="none" stroke="#d9961c" stroke-width="3"/><path d="M3 38Q14 52 30 46T57 38Q56 66 30 68T3 38Z" fill="#f5b829"/><ellipse cx="30" cy="47" rx="15" ry="7" fill="#ffe48a"/><path d="M8 50Q14 62 30 63" stroke="#fff3c0" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+ kite:['Kite',()=>'<path d="M30 40Q24 8 4 14Q0 34 26 42Q6 46 14 60Q26 60 30 46Q34 60 46 60Q54 46 34 42Q60 34 56 14Q36 8 30 40Z" fill="#17a398"/><circle cx="16" cy="25" r="6" fill="#ffd75a"/><circle cx="44" cy="25" r="6" fill="#ffd75a"/><circle cx="21" cy="53" r="3.500" fill="#f0622d"/><circle cx="39" cy="53" r="3.500" fill="#f0622d"/><path d="M30 26V56" stroke="#1f2430" stroke-width="5" stroke-linecap="round"/><path d="M30 26Q26 16 20 14M30 26Q34 16 40 14" stroke="#1f2430" stroke-width="2" fill="none"/><path d="M30 58q-8 6 0 10t0 8" stroke="#d62f2f" stroke-width="3" fill="none"/>']};
+let pics=false;
 const HON=Object.keys(PICS).filter(k=>k!=='key'&&k!=='lamp'),WINDS=['E','S','W','N'],DRAG=['red','green','white'],FACES=[...HON];
 for(const s in SUITS)for(let n=1;n<10;n++)FACES.push(s+n);
 const wrap=h=>`<svg viewBox="0 0 60 78" aria-hidden="true">${h}</svg>`;
 const PC={dot:BLU,bam:GRN,man:RED},WIND={E:'East',S:'South',W:'West',N:'North'},pl=(t,y,z,c)=>`<text class="pl" x="30" y="${y}" font-size="${z}" fill="${c}">${t}</text>`;
 /* The plain set: one big number, one simple shape */
 const simple=f=>{if(WIND[f])return pl(f,46,48,INK)+pl(WIND[f],68,17,INK);const s=f.slice(0,-1),n=f.slice(-1),c=PC[s];return pl(n,45,54,c)+(s==='dot'?`<circle cx="30" cy="62" r="10" fill="${c}"/>`:s==='bam'?`<path d="M19 53v18M30 53v18M41 53v18" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`:han('萬',30,73,25,c))};
-const face=f=>{if(plain&&WIND[f])return{name:PICS[f][0],html:wrap(simple(f)),cls:'plain'};if(PICS[f])return{name:PICS[f][0],html:wrap(PICS[f][1]),cls:FLOW.includes(f)?'flo':SEAS.includes(f)?'sea':'plain'};
+const face=f=>{if(ART[f]&&(pics||f.length>4))return{name:ART[f][0],html:wrap(ART[f][1]()),cls:'pic'};if(plain&&WIND[f])return{name:PICS[f][0],html:wrap(simple(f)),cls:'plain'};if(PICS[f])return{name:PICS[f][0],html:wrap(PICS[f][1]),cls:FLOW.includes(f)?'flo':SEAS.includes(f)?'sea':'plain'};
   const s=f.slice(0,-1),n=+f.slice(-1);return{name:n+' of '+SUITS[s][0],html:wrap(plain?simple(f):ix(n)+art(SUITS[s][1](n))),cls:s}};
 /* Any flower pairs with any flower, any season with any season */
 const FLOW=['plum','orchid','mum','grove'],SEAS=['spring','summer','autumn','winter'],mk=f=>FLOW.includes(f)?'flower':SEAS.includes(f)?'season':f;
@@ -384,6 +401,41 @@ function careless(S,G,times,r){
 /* The deal used: the best fit of twenty. Asking for another looks at the next twenty */
 function epick(n,turn,twist){let best,off=9;const aim=eaim(n);for(let i=1;i<=20&&off>.04;i++){const k=turn*20+i,d=edeal(n,k,twist),t=careless(d.s,d.s.map((_,x)=>mk(d.o[x])),30,rngOf('try'+n+':'+k)),e=Math.abs(t-aim);if(e<off){off=e;best=d}}return best}
 
+/* ---- Tray: tap any uncovered tile and it goes into a tray with four spaces, where pairs disappear. Fill the tray and it is over ---- */
+const TROW=[3,4,5,5,5,5,[-2,-1,1,2],[-2,0,2],[-2,2],2],tcache={},SLOTS=4;
+const taim=n=>{const r=rngOf('taim'+n);return Math.max(.02,Math.min(.62,.03+.55*Math.min(1,(n-1)/44))+(r()-.5)*.06-(n%5===0?.2:0))};
+function tboard(n){
+  if(tcache[n])return tcache[n];const r=rngOf('tray'+n),up=Math.min(1,(n-1)/39);let all;
+  for(let go=0;go<400;go++){
+    const want=Math.round((24+up*48+r()*12)/2)*2,rows=5+(up>.2&&r()<.6?1:0),half=Math.ceil(rows/2),top=[];
+    while(top.length<half){const v=TROW[r()*TROW.length|0];if(top.length&&Math.abs(wid(v)-wid(top.at(-1)))>3)continue;top.push(v)}
+    const low=r()<.6?top.slice(0,rows-half).reverse():Array.from({length:rows-half},()=>TROW[r()*TROW.length|0]),shape=[...top,...low],base=shape.reduce((t,v)=>t+wid(v),0);
+    if(base<14||base>want*.75||Math.max(...shape.map(v=>Math.max(...xs(v))))<2)continue;
+    const s=stack(shape,'phhrsdd'[r()*7|0],want),h=Math.max(...s.map(p=>p.z));
+    if(s.length%2||Math.abs(s.length-want)>6||h<1||h>5||s.filter(p=>p.z===h).length<2||!s.every(p=>s.some(q=>q.x===-p.x&&q.y===p.y&&q.z===p.z)))continue;
+    all=s;break}
+  if(!all)all=stack([3,5,5,5,3],'d',24+2*Math.round(up*22));
+  const b=prep({id:'t-'+n,name:'Tray '+n,n,tray:1,c:{name:'Tray',table:['summer','jade','river','lantern','mountain','palace'][((n-1)/12|0)%6]},s:all});for(const p of b.s){p.l=[];p.r=[]}return tcache[n]=b}
+/* Faces are handed out along a made-up game that never has more than three tiles waiting, so every deal can be cleared */
+function tdeal(n,k,twist){
+  const b=tboard(n),s=b.s,r=rngOf('tray'+n+':'+k),up=Math.min(1,(n-1)/44),N=s.length,on=new Uint8Array(N).fill(1),o={},seq=[],flag={};
+  const pool=[...mix(Object.keys(ART),r),...mix([...WINDS,...DRAG],r).slice(0,3),...mix(FACES.filter(f=>/^(dot|bam)/.test(f)),r).slice(0,9)],kinds=Math.min(pool.length,N/2,Math.round(7+up*15)),use=mix(pool.slice(0,Math.ceil(kinds*.6)).concat(pool.slice(12,12+Math.floor(kinds*.4))),r);
+  const cap=up<.25?2:3,wait=[];let left=N,q=0;
+  while(left){const open=[];for(let i=0;i<N;i++)if(on[i]&&free(s,on,i))open.push(i);const i=open[r()*open.length|0];on[i]=0;seq.push(i);
+    const shut=wait.length&&(wait.length>=cap||wait.length>=left||r()<.42-up*.12);
+    if(shut)o[i]=wait.splice(r()*wait.length|0,1)[0];else{const f=use[q++%use.length];o[i]=f;wait.push(f)}left--}
+  if(twist&&n>7){const all=new Uint8Array(N).fill(1),can=s.map((_,x)=>x).filter(x=>!free(s,all,x));mix(can,r).slice(0,Math.round(N*(.1+up*.14))).forEach(x=>flag[x]=1)}
+  return{o,flag,seq}}
+/* One go at a board from any point: always takes a match, then a pair in plain sight, then guesses. Returns the taps, or null if the tray fills */
+function tgo(S,G,on,tray,r){
+  on=on.slice();tray=tray.slice();const taps=[];let left=on.reduce((a,v)=>a+v,0);
+  while(left){const open=[];for(let i=0;i<S.length;i++)if(on[i]&&free(S,on,i))open.push(i);
+    let i=open.find(x=>tray.includes(G[x]));
+    if(i==null){if(tray.length>=SLOTS-1)return null;const seen={};let two;for(const x of open){if(seen[G[x]]!=null){two=x;break}seen[G[x]]=x}i=two??open[r()*open.length|0]}
+    on[i]=0;left--;taps.push(i);const at=tray.indexOf(G[i]);if(at<0)tray.push(G[i]);else tray.splice(at,1)}
+  return taps}
+function tpick(n,turn,twist){let best,off=9;const aim=taim(n);for(let i=1;i<=16&&off>.04;i++){const k=turn*16+i,d=tdeal(n,k,twist),S=tboard(n).s,G=S.map((_,x)=>d.o[x]),r=rngOf('tgo'+n+':'+k),on=new Uint8Array(S.length).fill(1);let lost=0;for(let t=0;t<30;t++)if(!tgo(S,G,on,[],r))lost++;const e=Math.abs(lost/30-aim);if(e<off){off=e;best=d}}return best}
+
 /* Journey deals were picked by playing thousands of them carelessly and measuring how often each one got stuck:
    six deals per board, chosen so that chapters climb steadily. Numbers are seeds for dealFor */
 const SEEDS='344,103,134,232,319,358;189,284,174,294,364,99;35,250,300,355,44,180;189,87,64,304,26,301;181,65,149,177,217,128;40,258,151,22,277,175;45,206,282,396,26,116;374,304,320,249,217,302;86,320,219,334,374,397;278,370,30,198,324,169;62,146,97,40,382,149;71,326,116,28,72,143;307,81,166,399,389,200;318,377,254,86,206,294;262,117,42,38,349,329;149,396,135,398,341,96;206,397,276,180,270,377;166,99,391,362,121,204;16,338,96,322,269,194;40,44,346,247,231,92;63,197,163,7,210,213;158,363,242,188,132,126;69,244,258,328,159,348;294,54,21,251,98,243;242,264,132,221,93,82;103,141,160,255,297,54;208,54,90,176,10,158;241,337,164,291,391,360;225,201,210,21,54,393;284,241,227,272,12,115;260,222,168,385,52,246;127,305,142,391,193,77;325,345,377,212,287,18;361,390,94,179,254,345;284,240,154,27,198,372;333,111,254,55,382,8;272,276,265,234,8,367;6,225,87,83,162,4;29,57,284,213,178,298;121,305,7,340,102,141;48,92,272,217,282,128;186,48,295,279,112,326;180,317,179,275,336,94;385,52,132,10,373,63;200,225,155,229,232,243;41,311,304,345,26,261;352,321,129,150,69,219;341,359,5,82,46,15;322,23,234,5,71,64;138,46,292,298,247,112;237,353,8,115,247,282;365,59,56,307,351,321;263,136,120,347,391,273;99,146,375,79,290,53;138,69,284,52,280,88;79,103,196,329,109,356;75,277,251,252,24,321;60,109,219,38,248,376;224,298,132,271,280,305;324,57,79,239,377,73;338,348,200,39,234,80;207,69,296,257,345,102;212,340,28,165,385,377;144,101,356,227,66,228;368,217,80,59,89,94;383,359,276,382,211,284;356,184,289,268,168,236;56,376,53,371,116,339;27,379,69,243,334,65;235,180,254,65,169,392;208,193,42,186,120,310;51,258,274,87,112,348;152,18,174,76,375,343;43,210,126,369,228,375;344,146,206,240,201,38;9,247,96,29,35,183;287,56,356,123,133,143;121,144,24,338,358,117;371,10,241,184,159,250;151,71,256,7,227,202;375,213,322,236,185,197;54,358,279,266,215,235;394,196,377,206,285,6;138,162,356,216,95,105;278,165,268,188,101,383;361,263,354,41,359,151;207,111,355,66,176,14;41,46,13,397,36,186;148,273,269,198,153,311;301,219,142,205,77,308;106,357,283,95,228,325;380,255,58,134,104,74;287,311,51,97,198,35;172,194,335,285,82,125;297,334,377,386,308,244;284,11,51,218,197,318;313,229,65,278,342,383;194,304,160,231,100,131;390,222,18,79,165,179;346,113,274,356,136,315;366,287,302,122,200,59;363,19,281,91,359,275;109,116,182,279,176,27;26,179,371,154,313,326;141,277,122,190,173,111;173,30,14,267,7,270;273,182,4,202,300,220;120,67,94,7,371,34;25,105,240,41,50,274;344,75,305,140,180,47;391,63,290,256,283,333;90,253,22,249,357,17;342,157,37,64,352,369;217,19,32,287,201,317;325,372,145,373,106,361;32,211,29,147,299,322;271,100,138,226,267,373;92,329,390,289,174,198;53,289,72,97,385,183;231,330,212,104,144,79'.split(';').map(v=>v.split(','));
@@ -399,15 +451,15 @@ const WEEK1='2026-12-28',WSEED=[8,5,25,17,2,57,23,57,30,48,56,1,37,7,21,34,32,41
 let g,B,els=[],sel=-1,hintT,toastT,busy=0;
 let opt,rec;
 function loadPerson(){
-opt=Object.assign({snd:true,dim:true,warn:true,big:false,expert:false,music:false,buzz:true,twist:true,name:'',table:'auto',tiles:'ivory',set:'classic',hand:'right',rules:'traditional'},store.get('opt'));rec=Object.assign({best:{},wins:0,streak:0,last:'',top:0,clean:0,expert:0,pairs:0,j:{},days:{},weeks:{},dv:{},zen:0,gold:{},golds:0,run:0,met:{},cs:{},s:{},jl:0,e:0,es:{}},store.get('rec'));
+opt=Object.assign({snd:true,dim:true,warn:true,big:false,expert:false,music:false,buzz:true,twist:true,name:'',table:'auto',tiles:'ivory',set:'classic',hand:'right',rules:'traditional'},store.get('opt'));rec=Object.assign({best:{},wins:0,streak:0,last:'',top:0,clean:0,expert:0,pairs:0,j:{},days:{},weeks:{},dv:{},zen:0,gold:{},golds:0,run:0,met:{},cs:{},s:{},jl:0,e:0,es:{},t:0,ts:{}},store.get('rec'));
 if(rec.last)rec.days[rec.last]=1;rec.top=Math.max(rec.top,rec.streak);
 /* Seals: 1 cleared, 2 no hints or shuffles, 4 inside the target time. Levels cleared before seals existed get theirs */
 for(const n in rec.j)rec.s[n]=(rec.s[n]||0)|1|(rec.j[n]>1?2:0)|(rec.best['j-'+n]<=target(+n)?4:0)}
-const goal=b=>Math.round(b.s.length*.28)*10,target=n=>goal(jboard(n)),SEALN=[[1,'清','Cleared'],[2,'明','No help']],sealsHtml=(v=0,b)=>[...SEALN,[4,'快','Under '+time(goal(b))]].map(([k,c,l])=>`<div class="${v&k?'on':''}"><i>${c}</i>${l}</div>`).join(''),dots=(v=0)=>`<span class="dots" role="img" aria-label="${[1,2,4].filter(b=>v&b).length} of 3 seals">${[1,2,4].map(b=>`<i class="${v&b?'on':''}"></i>`).join('')}</span>`,
+const goal=b=>Math.round(b.s.length*(b.tray?.2:.28))*10,target=n=>goal(jboard(n)),SEALN=[[1,'清','Cleared'],[2,'明','No help']],sealsHtml=(v=0,b)=>[...SEALN,[4,'快','Under '+time(goal(b))]].map(([k,c,l])=>`<div class="${v&k?'on':''}"><i>${c}</i>${l}</div>`).join(''),dots=(v=0)=>`<span class="dots" role="img" aria-label="${[1,2,4].filter(b=>v&b).length} of 3 seals">${[1,2,4].map(b=>`<i class="${v&b?'on':''}"></i>`).join('')}</span>`,
 /* The Endless road opens once either journey is finished */
 road=()=>rec.e>0||nextOf(0)>60||nextOf(1)>JN;
 loadPerson();
-const isD=id=>id.startsWith('d-'),isW=id=>/^w-\d{4}-\d\d-\d\d$/.test(id),isZ=id=>/^z-\d+$/.test(id),isL=id=>id==='lesson',isE=id=>/^e-[1-9]\d{0,5}$/.test(id),isC=id=>/^c-\d+-[0-9a-z]+$/.test(id),isJ=id=>/^j-\d+$/.test(id),part=n=>(n-1)/60|0,nextOf=p=>{let n=p*60+1;while(n<=p*60+60&&rec.j[n])n++;return n},second=()=>nextOf(0)>12,isOpen=n=>!!rec.j[n]||n===nextOf(part(n))&&(n<61||second()),
+const isD=id=>id.startsWith('d-'),isW=id=>/^w-\d{4}-\d\d-\d\d$/.test(id),isZ=id=>/^z-\d+$/.test(id),isL=id=>id==='lesson',isE=id=>/^e-[1-9]\d{0,5}$/.test(id),isT=id=>/^t-[1-9]\d{0,5}$/.test(id),isC=id=>/^c-\d+-[0-9a-z]+$/.test(id),isJ=id=>/^j-\d+$/.test(id),part=n=>(n-1)/60|0,nextOf=p=>{let n=p*60+1;while(n<=p*60+60&&rec.j[n])n++;return n},second=()=>nextOf(0)>12,isOpen=n=>!!rec.j[n]||n===nextOf(part(n))&&(n<61||second()),
  /* The level to carry on with: the journey played last, or the other one once that is finished */
  jnow=()=>{const p=rec.jl>60&&second()?1:0,a=nextOf(p),b=nextOf(1-p);return a<=p*60+60?a:b<=(1-p)*60+60&&(p||second())?b:JN+1};
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
@@ -419,11 +471,11 @@ const zboard=n=>n>=1&&n<61?jboard(n):n<67?BOARDS[n-61]:n<127?jboard(n-6):undefin
 const DAILY2='2026-12-27',dayNo=d=>Math.round(new Date(d+'T00:00Z')/864e5);
 function dailyPick(d){const t=dayNo(d)-dayNo('2026-12-21'),w=(t%7+7)%7,k=Math.floor(t/7),B=DAYS[w],n=B[k*(B.length%3?3:7)%B.length];return{n,seed:DSEED[n][Math.floor(k/B.length)%8]}}
 const dailyBoard=d=>d<DAILY2?BOARDS[rngOf('board'+d)()*BOARDS.length|0]:zboard(dailyPick(d).n);
-const boardOf=id=>isL(id)?LES:isE(id)?eboard(+id.slice(2)):isW(id)?wboard(id.slice(2)):isZ(id)||isC(id)?zboard(+id.split('-')[1]):isD(id)?dailyBoard(id.slice(2)):isJ(id)?(+id.slice(2)>0&&+id.slice(2)<=JN?jboard(+id.slice(2)):undefined):BOARDS.find(b=>b.id===id);
+const boardOf=id=>isL(id)?LES:isE(id)?eboard(+id.slice(2)):isT(id)?tboard(+id.slice(2)):isW(id)?wboard(id.slice(2)):isZ(id)||isC(id)?zboard(+id.split('-')[1]):isD(id)?dailyBoard(id.slice(2)):isJ(id)?(+id.slice(2)>0&&+id.slice(2)<=JN?jboard(+id.slice(2)):undefined):BOARDS.find(b=>b.id===id);
 const on=()=>{const a=new Uint8Array(B.s.length);g.t.forEach(t=>{if(!t[2])a[t[0]]=1});return a};
 /* GS is the board with this game's locks applied */
 let GS,solve;function rules(){
-  GS=B.s;const at=f=>g.t.filter(t=>t[1]===f&&!t[2]).map(t=>t[0]),fl=n=>g.t.filter(t=>t[3]===n&&!t[2]).map(t=>t[0]);
+  GS=B.s;if(isT(g.id)){solve=null;return}const at=f=>g.t.filter(t=>t[1]===f&&!t[2]).map(t=>t[0]),fl=n=>g.t.filter(t=>t[3]===n&&!t[2]).map(t=>t[0]);
   for(const[f,n]of[['key',2],['lamp',4]]){const k=at(f);if(k.length)GS=chain(GS,fl(n),k)}
   const ice=fl(3);if(ice.length)GS=freeze(GS,ice);solve=null}
 const shut=(t,n)=>!t[2]&&t[3]===n&&(n===3?!!GS[t[0]].ice&&GS[t[0]].ice.every(j=>g.t.some(u=>u[0]===j&&!u[2])):GS!==B.s&&g.t.some(u=>u[1]===(n===2?'key':'lamp')&&!u[2]));
@@ -432,7 +484,7 @@ const shut=(t,n)=>!t[2]&&t[3]===n&&(n===3?!!GS[t[0]].ice&&GS[t[0]].ice.every(j=>
 const SHUF=3,rule=()=>isZ(g.id)||isC(g.id)||isL(g.id)?'relaxed':g.r||'relaxed',strict=()=>rule()==='traditional',spare=()=>opt.expert||strict()?0:rule()==='classic'?Math.max(0,SHUF-(g.su||0)):Infinity;
 const live=()=>g.t.map((_,i)=>i).filter(i=>!g.t[i][2]);
 const save=()=>{if(isL(g.id))return;store.set('g:'+g.id,g);store.set('cur',g.id)};
-const valid=(d,id)=>d&&d.id===id&&Array.isArray(d.t)&&Array.isArray(d.h)&&d.t.length===boardOf(id).s.length;
+const valid=(d,id)=>d&&d.id===id&&Array.isArray(d.t)&&Array.isArray(d.h)&&d.t.length===boardOf(id).s.length&&(!isT(id)||Array.isArray(d.tray));
 
 function make(id){
   const b=boardOf(id);let r=isD(id)||isW(id)||isC(id)?rngOf(id):Math.random,flag={},gold,o,wind=0;
@@ -444,36 +496,39 @@ function make(id){
   if(isE(id)){const n=b.n,k=rec.dv[id]||0;rec.dv={...Object.fromEntries(Object.entries(rec.dv).filter(([x])=>!x.startsWith('e-'))),[id]:k+1};store.set('rec',rec);
     const d=epick(n,k,opt.twist);o=d.o;flag=d.flag;wind=d.wind&&opt.twist?1:0;
     if(opt.twist){const all=new Uint8Array(b.s.length).fill(1),c={};b.s.forEach((_,i)=>{const f=mk(o[i]);c[f]??=0;if(free(d.s,all,i))c[f]++});gold={k:pick(Object.keys(c).filter(f=>f!=='key'&&f!=='lamp'&&c[f]<2)),st:0}}}
-  o??=dealFor(b,r);return{id,...(gold?.k?{gold}:{}),boss:(isJ(id)||isE(id))&&opt.twist&&b.n%12===0?1:0,wind,r:opt.rules,gl:[],t:b.s.map((_,i)=>[i,o[i],0,flag[i]||0]),h:[],sec:0,hints:0,shuf:0,done:0,x:opt.expert?1:0}}
+  if(isT(id)){const k=rec.dv[id]||0,d=tpick(b.n,k,opt.twist);rec.dv={...Object.fromEntries(Object.entries(rec.dv).filter(([x])=>!x.startsWith('t-'))),[id]:k+1};store.set('rec',rec);o=d.o;flag=d.flag}
+  o??=dealFor(b,r);return{id,...(isT(id)?{tray:[]}:{}),...(gold?.k?{gold}:{}),boss:(isJ(id)||isE(id))&&opt.twist&&b.n%12===0?1:0,wind,r:opt.rules,gl:[],t:b.s.map((_,i)=>[i,o[i],0,flag[i]||0]),h:[],sec:0,hints:0,shuf:0,done:0,x:opt.expert?1:0}}
 function open(id,fresh,data){
-  $('tip').hidden=true;if(isE(id))try{Object.keys(localStorage).filter(k=>k.startsWith('tae:'+pre()+'g:e-')&&k!=='tae:'+pre()+'g:'+id).forEach(k=>localStorage.removeItem(k))}catch{}
+  $('tip').hidden=true;if(isE(id)||isT(id))try{Object.keys(localStorage).filter(k=>k.startsWith('tae:'+pre()+'g:'+id.slice(0,2))&&k!=='tae:'+pre()+'g:'+id).forEach(k=>localStorage.removeItem(k))}catch{}
   if(isJ(id)&&rec.jl!==+id.slice(2)){rec.jl=+id.slice(2);store.set('rec',rec)}const old=data||store.get('g:'+id);
   if(valid(old,id)){old.t.forEach(t=>t[1]=conv(t[1]));old.h.forEach(m=>{if(m.length===1)m[0].forEach(v=>v[1]=conv(v[1]))})}
-  g=!fresh&&valid(old,id)&&!old.done?old:make(id);B=boardOf(id);sel=-1;run=0;rules();zoom(1);look();build();if(isW(id)&&$('table').clientWidth<700)zoom(1.7,$('table').clientWidth/2,$('table').clientHeight/2);save();think();meet();if(app)setTimeout(()=>offer(),600);if(!g.done&&live().length&&!pairsNow().length)setTimeout(()=>{if(g.id===id&&!$('end').open&&!pairsNow().length&&live().length)stuck()},700)}
+  g=!fresh&&valid(old,id)&&!old.done?old:make(id);B=boardOf(id);sel=-1;run=0;rules();zoom(1);look();build();if(isW(id)&&$('table').clientWidth<700)zoom(1.7,$('table').clientWidth/2,$('table').clientHeight/2);save();think();meet();if(app)setTimeout(()=>offer(),600);if(!g.done&&ended())setTimeout(()=>{if(g.id===id&&!$('end').open&&ended())stuck()},700)}
 
 /* ---- Drawing ---- */
 /* Colours the phone's status and navigation bars to match the table */
 function tint(){if(!app)return;requestAnimationFrame(()=>{const c=document.createElement('canvas').getContext('2d');c.canvas.width=c.canvas.height=1;c.fillStyle=getComputedStyle(document.querySelector('nav')).backgroundColor;c.fillRect(0,0,1,1);const p=c.getImageData(0,0,1,1).data;app.tint((p[0]<<16|p[1]<<8|p[2])>>>0)})}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);
 function look(){
-  const d=document.body.dataset,c=$('board').classList,np=opt.set==='painted',nl=opt.set==='plain';
-  if(np!==paint||nl!==plain){paint=np;plain=nl;PICS=makePics();if(els.length&&els.length===g.t.length)paintAll()}
-  d.table=opt.table!=='auto'?opt.table:(isJ(g.id)||isZ(g.id)||isE(g.id))&&B.c?B.c.table:'jade';d.set=opt.set;d.hand=opt.hand;tint();
-  c.toggle('black',opt.tiles==='black');c.toggle('ivory',opt.tiles!=='black');c.toggle('big',opt.big);
-  $('hint').hidden=opt.expert||isL(g.id);$('shuffle').hidden=opt.expert||isL(g.id)||strict();$('undo').hidden=isL(g.id)||strict()}
+  const d=document.body.dataset,c=$('board').classList,tr=isT(g.id),set=tr?'pictures':opt.set,col=tr?'blue':opt.tiles,np=set==='painted',nl=set==='plain',nc=set==='pictures';
+  if(np!==paint||nl!==plain||nc!==pics){paint=np;plain=nl;pics=nc;PICS=makePics();if(els.length&&els.length===g.t.length)paintAll()}
+  d.table=opt.table!=='auto'?opt.table:(isJ(g.id)||isZ(g.id)||isE(g.id)||tr)&&B.c?B.c.table:'jade';d.set=set;c.toggle('intray',tr);c.toggle('blue',col==='blue');d.hand=opt.hand;tint();
+  c.toggle('black',col==='black');c.toggle('ivory',col==='ivory');c.toggle('big',opt.big);
+  $('hint').hidden=opt.expert||isL(g.id);$('shuffle').hidden=opt.expert||isL(g.id)||strict()||tr;$('undo').hidden=isL(g.id)||strict()}
 function build(){
   clearTimeout(hintT);
-  $('board').innerHTML=g.t.map((_,i)=>`<button class="t" data-i="${i}"></button>`).join('');
-  els=[...$('board').children];paintAll();fit()}
-function paintAll(){els.forEach((e,i)=>{const[s,f,gone]=g.t[i],p=B.s[s],F=face(f);e.className='t '+F.cls;e.innerHTML=F.html;e.hidden=!!gone;e.style.display=gone?'none':'';e.style.zIndex=p.z*1000+p.y*40+p.x+10|0;e.dataset.n=F.name});place();status()}
-function place(){els.forEach((e,i)=>{const p=B.s[g.t[i][0]];e.style.left=`calc(var(--w)*${p.x-B.x0-p.z*D+B.mz*D})`;e.style.top=`calc(var(--w)*${(p.y-B.y0)*1.3-p.z*D+B.mz*D})`})}
-function fit(){if(!B)return;const W=$('table').clientWidth,H=$('table').clientHeight-(isL(g.id)?$('tip').offsetHeight+20:0),w=Math.max(20,Math.min((W-12)/B.cw,(H-16)/B.ch,Math.max(84,Math.min(W,H)*.13))),b=$('board');
-  b.style.setProperty('--w',w+'px');b.style.left=(W-w*B.cw)/2+'px';b.style.top=(H-w*B.ch)/2+'px';zoom(V.s)}
+  $('board').innerHTML='<div id="slots"><i></i><i></i><i></i><i></i></div>'+g.t.map((_,i)=>`<button class="t" data-i="${i}"></button>`).join('');
+  els=[...$('board').querySelectorAll('.t')];paintAll();fit()}
+function paintAll(){els.forEach((e,i)=>{const[s,f,gone]=g.t[i],p=B.s[s],F=face(f);e.className='t '+F.cls;e.innerHTML=F.html;e.hidden=gone===1;e.style.display=gone===1?'none':'';e.style.zIndex=p.z*1000+p.y*40+p.x+10|0;e.dataset.n=F.name});place();status()}
+/* Where a tile sits in the tray, which is drawn above the board */
+function dock(e,k){e.style.left=`calc(var(--w)*${(B.cw-4.36)/2+.06+k*1.08})`;e.style.top='calc(var(--ty) + var(--w)*.06)';e.style.zIndex=80000+k}
+function place(){els.forEach((e,i)=>{const p=B.s[g.t[i][0]];if(g.tray){if(g.t[i][2]===1)return;const k=g.tray.indexOf(i);if(k>=0)return dock(e,k)}e.style.left=`calc(var(--w)*${p.x-B.x0-p.z*D+B.mz*D})`;e.style.top=`calc(var(--w)*${(p.y-B.y0)*1.3-p.z*D+B.mz*D})`})}
+function fit(){if(!B)return;const W=$('table').clientWidth,H=$('table').clientHeight-(isL(g.id)||isT(g.id)&&!$('tip').hidden?$('tip').offsetHeight+20:0),tr=isT(g.id),w=tr?Math.max(20,Math.min((W-14)/Math.max(B.cw,4.6),(H-40)/(B.ch+1.46),Math.max(92,Math.min(W,H)*.14))):Math.max(20,Math.min((W-12)/B.cw,(H-16)/B.ch,Math.max(84,Math.min(W,H)*.13))),b=$('board');
+  b.style.setProperty('--w',w+'px');b.style.left=(W-w*B.cw)/2+'px';const th=tr?w*1.46+18:0,top=th+(H-th-w*B.ch)/2;b.style.top=top+'px';if(tr){const ty=Math.min(-w*1.46-14,(12-top)*.55-w*.8);b.style.setProperty('--ty',Math.max(10-top,ty)+'px');const q=$('slots');if(q)q.style.cssText=`left:${w*(B.cw-4.36)/2}px;top:var(--ty);width:${w*4.36}px;height:${w*1.44}px`}zoom(V.s)}
 const sizer=new ResizeObserver(fit);sizer.observe($('table'));
 /* Pinch, wheel or drag. The board is scaled about the fingers and kept over the table */
 const V={s:1,x:0,y:0},fing=new Map;let dragged=false,from;
 function zoom(s,cx=0,cy=0,mx=0,my=0){
-  const W=$('table').clientWidth,H=$('table').clientHeight;s=Math.min(3,Math.max(1,s));const k=s/V.s;
+  const W=$('table').clientWidth,H=$('table').clientHeight;s=isT(g.id)?1:Math.min(3,Math.max(1,s));const k=s/V.s;
   V.x=Math.min(0,Math.max(W-W*s,cx-(cx-V.x)*k+mx));V.y=Math.min(0,Math.max(H-H*s,cy-(cy-V.y)*k+my));V.s=s;
   const b=$('board');b.style.transform=s===1?'':`translate(${V.x+b.offsetLeft*(s-1)}px,${V.y+b.offsetTop*(s-1)}px) scale(${s})`;$('fit').hidden=s<1.02}
 const spot=()=>{const r=$('table').getBoundingClientRect(),p=[...fing.values()],n=p.length,x=p.reduce((a,q)=>a+q[0],0)/n-r.left,y=p.reduce((a,q)=>a+q[1],0)/n-r.top;return{x,y,d:n>1?Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]):0,n}};
@@ -490,7 +545,7 @@ function status(){
     if(!dn&&!t[2]&&e.classList.contains('down')){e.classList.add('flip');setTimeout(()=>e.classList.remove('flip'),420)}e.classList.toggle('down',dn);e.classList.toggle('lock',lk);
     for(const[c,v,go]of[['ice',ic,'thaw'],['dark',dk,'lit']]){if(!v&&!t[2]&&e.classList.contains(c)){e.classList.add(go);setTimeout(()=>e.classList.remove(go),900)}e.classList.toggle(c,v)}e.classList.toggle('gold',gd);if(gd)e.dataset.g=g.gold.n;
     e.setAttribute('aria-label',dn?'Face-down tile, blocked':dk?'Tile in the dark':e.dataset.n+(gd?', golden':'')+(lk?', locked':ic?', frozen':f?'':', blocked'));e.setAttribute('aria-pressed',i===sel)});
-  $('left').textContent=isZ(g.id)?'Zen':isL(g.id)?'Lesson':n+' tiles';$('name').textContent=isD(g.id)?'Daily: '+B.name:isW(g.id)?'This week: '+B.name:isC(g.id)?(duel()?'Beat '+(duel().name||'them')+': '+time(duel().sec):'Challenge: '+B.name):isJ(g.id)?B.c.name+' '+((B.n-1)%12+1)+': '+B.name:B.name;
+  $('left').textContent=isT(g.id)?n+g.tray.length+' tiles':isZ(g.id)?'Zen':isL(g.id)?'Lesson':n+' tiles';$('name').textContent=isD(g.id)?'Daily: '+B.name:isW(g.id)?'This week: '+B.name:isC(g.id)?(duel()?'Beat '+(duel().name||'them')+': '+time(duel().sec):'Challenge: '+B.name):isJ(g.id)?B.c.name+' '+((B.n-1)%12+1)+': '+B.name:B.name;
   $('undo').disabled=!g.h.length;$('shuffle').lastChild.data=rule()==='classic'?'Shuffle ('+spare()+')':'Shuffle';$('shuffle').disabled=!spare();$('board').classList.toggle('dim',opt.dim)}
 function toast(m,ms=2200){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
 
@@ -506,7 +561,7 @@ const thud=()=>{buzz('no');clack(.7,.34)},rattle=(n=16,len=.75)=>{for(let i=0;i<
 function snd(notes,v=.3,gap=.1){if(!opt.snd)return;try{ctx();notes.forEach((f,i)=>pluck(f,ac.currentTime+.01+i*gap,v))}catch{}}
 /* Match runs: each quick match climbs a five-note scale */
 const RUN=[392,440,494,587,659,784,880,988,1175,1319];let run=0,runAt=0,runTop=0;
-const lively=()=>isJ(g.id)||isE(g.id)||isD(g.id)||isW(g.id)||isC(g.id);
+const lively=()=>isT(g.id)||isJ(g.id)||isE(g.id)||isD(g.id)||isW(g.id)||isC(g.id);
 function runUp(a,b){if(!lively())return;const t=performance.now();run=t-runAt<6000?run+1:1;runAt=t;runTop=Math.max(runTop,run);g.run=Math.max(g.run||0,run);
   if(run>1){const i=Math.min(run-1,RUN.length-1);setTimeout(()=>snd(run>4?[RUN[i],RUN[Math.max(0,i-2)]]:[RUN[i]],.3,.03),200)}
   if(run>2){const e=document.createElement('b'),A=els[a],Z=els[b];e.className='runs';e.textContent='Run of '+run;e.style.cssText=`--r:${Math.min(run,12)};left:${Math.max(A.offsetWidth,Math.min($('board').offsetWidth||1e4,(A.offsetLeft+Z.offsetLeft)/2+A.offsetWidth/2))}px;top:${(A.offsetTop+Z.offsetTop)/2}px`;$('board').append(e);setTimeout(()=>e.remove(),1000)}}
@@ -516,7 +571,22 @@ function pairsNow(a=on()){const by={},out=[];for(const i of live())if(free(GS,a,
   for(const k in by)for(let x=0;x<by[k].length;x++)for(let y=x+1;y<by[k].length;y++)out.push([by[k][x],by[k][y]]);return out}
 const BLOCKED=['That tile is blocked.','Free its left or right side first.'];
 function clearHint(){clearTimeout(hintT);els.forEach(e=>e.classList.remove('hint'))}
+/* A tap in Tray: the tile flies to the tray, and leaves with its match if that is already there */
+function take(i){
+  if(busy||g.done||g.t[i][2]||g.tray.length>=SLOTS)return;const e=els[i];clearHint();
+  if(!free(GS,on(),g.t[i][0])){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');thud();return toast('Covered. Clear what is on top first.',1500)}
+  const k=mk(g.t[i][1]),j=g.tray.find(x=>mk(g.t[x][1])===k),was=[...g.tray];g.h.push({T:was,S:j==null?[[i,0]]:[[i,0],[j,2]]});
+  if(j==null){g.tray.push(i);g.t[i][2]=2;clack(.7,1);place();if(g.tray.length===SLOTS)$('slots').classList.add('full')}
+  else{g.t[i][2]=g.t[j][2]=1;dock(e,was.length);clack(.5,1.1);const game=g;setTimeout(()=>{if(g!==game||g.t[i][2]!==1)return;g.tray=g.tray.filter(x=>x!==j);fly(j,i);runUp(j,i);setTimeout(()=>{if(g===game)place()},300)},210);g.tray=g.tray.filter(x=>x!==j)}
+  status();save();
+  if(!live().length&&!g.tray.length){setTimeout(()=>win(),240);g.done=1}
+  else if(ended()){busy=1;const game=g;setTimeout(()=>{busy=0;if(g===game&&ended())lose()},700)}}
+function lose(){const n=live().length+g.tray.length,over=strict();snd([330,294,220,165],.3,.2);
+  show('peach','No room left','The tray is full, with '+n+' tiles to go.','This deal can be cleared, so it is worth another try.',[...(over?[]:[['Undo',undo]]),['Try again',again],['New deal',()=>open(g.id,1)],['Menu',()=>menu()]])}
+/* A safe tile to take next, found by quietly playing on from here */
+function trayHint(){const a=on(),G=B.s.map(()=>'');g.t.forEach(t=>{if(!t[2])G[t[0]]=mk(t[1])});const tray=g.tray.map(i=>mk(g.t[i][1])),end=performance.now()+220;let p;while(!p&&performance.now()<end)p=tgo(GS,G,a,tray,Math.random);return p&&tileAt(p[0])}
 function tap(i){
+  if(isT(g.id))return take(i);
   if(busy||g.done||g.t[i][2])return;const e=els[i];clearHint();
   if(isL(g.id)&&!STEPS[step][1].includes(B.s[i].k)){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');return thud()}
   if(!free(GS,on(),g.t[i][0])){e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');thud();toast(shut(g.t[i],2)?'Locked. Match the two keys to open it.':shut(g.t[i],4)?'Too dark to see. Match the two lanterns.':shut(g.t[i],3)?'Frozen. Match a tile beside it to thaw it.':pick(BLOCKED),1700);return}
@@ -530,7 +600,7 @@ function tap(i){
   status()}
 /* History entries: a list of tiles that left together, or [layout] before a shuffle. The golden pair's state is kept alongside */
 const push=m=>{g.h.push(m);g.gl?.push(g.gold?JSON.stringify(g.gold):'')};
-function back(){let m=g.h.pop();const q=g.gl?.pop();if(q)g.gold=JSON.parse(q);if(m.f){m.f.forEach(([i,f])=>g.t[i][1]=f);m=m.m}if(m.length>1)m.forEach(i=>g.t[i][2]=0);else{g.shuf--;m[0].forEach((v,i)=>{g.t[i][0]=v[0];g.t[i][1]=v[1];g.t[i][3]=v[2]||0})}rules()}
+function back(){let m=g.h.pop();const q=g.gl?.pop();if(q)g.gold=JSON.parse(q);if(m.T){g.tray=m.T;m.S.forEach(([i,v])=>g.t[i][2]=v);$('slots').classList.remove('full');return}if(m.f){m.f.forEach(([i,f])=>g.t[i][1]=f);m=m.m}if(m.length>1)m.forEach(i=>g.t[i][2]=0);else{g.shuf--;m[0].forEach((v,i)=>{g.t[i][0]=v[0];g.t[i][1]=v[1];g.t[i][3]=v[2]||0})}rules()}
 /* On a gusty board, matching winds swaps the faces of a few tiles nearby. Swaps are only kept if the board can still be cleared */
 function gust(a,b){
   const spot=i=>B.s[g.t[i][0]],mx=(spot(a).x+spot(b).x)/2,my=(spot(a).y+spot(b).y)/2,skip=f=>f==='key'||f==='lamp';
@@ -583,7 +653,7 @@ function best(){const all=pairsNow();if(all.length<2)return all[0];solve??=solve
 let wk,wkBusy=0,tok=0,url;
 function bar(text,btns){const b=$('bar');b.hidden=!text;b.innerHTML='';if(!text)return;const t=document.createElement('span');t.textContent=text;b.append(t);btns.forEach(([l,f])=>{const x=document.createElement('button');x.textContent=l;x.onclick=f;b.append(x)})}
 function think(){
-  bar();const id=++tok;if(g.done||opt.expert||isL(g.id)||!live().length)return;
+  bar();const id=++tok;if(g.done||opt.expert||isL(g.id)||isT(g.id)||!live().length)return;
   try{if(wkBusy){wk.terminate();wk=null}
     if(!wk){url??=URL.createObjectURL(new Blob([solver+';onmessage=e=>{const d=e.data;postMessage([d.id,solver(d.s)(d.a,d.g,150,2500)])}'],{type:'text/javascript'}));wk=new Worker(url);
       wk.onmessage=e=>{wkBusy=0;if(e.data[0]!==tok||g.done||busy||!live().length)return;verdict(e.data[1])}}
@@ -595,7 +665,7 @@ function finish(p){
   if(busy)return;bar();clearHint();sel=-1;status();busy=1;const m=p.map(q=>q.map(tileAt)),game=g;
   const step=()=>{if(g!==game)return busy=0;const q=m.shift();if(!q){busy=0;return win()}
     push(q);q.forEach(i=>g.t[i][2]=1);rules();goldTick(q);fly(...q);status();save();setTimeout(step,m.length?300:0)};step()}
-function hint(){if(busy||g.done||opt.expert)return;const m=best();if(!m)return stuck();clearHint();sel=-1;status();g.hints++;save();snd([784],.22);m.forEach(i=>els[i].classList.add('hint'));hintT=setTimeout(clearHint,3500)}
+function hint(){if(busy||g.done||opt.expert)return;if(isT(g.id)){const i=trayHint();clearHint();if(i==null||i<0)return toast('No safe tile left. The tray is going to fill.');g.hints++;save();snd([784],.22);els[i].classList.add('hint');hintT=setTimeout(clearHint,3500);return}const m=best();if(!m)return stuck();clearHint();sel=-1;status();g.hints++;save();snd([784],.22);m.forEach(i=>els[i].classList.add('hint'));hintT=setTimeout(clearHint,3500)}
 
 /* ---- The lesson: one small fixed board, five pairs, one idea each ---- */
 const LES=prep({id:'lesson',name:'How to play',s:[[-1.5,0,0,'dot3','a'],[-.5,0,0,'E','b'],[.5,0,0,'bam5','c'],[1.5,0,0,'dot3','a'],[-1.5,1,0,'bam5','c'],[-.5,1,0,'man7','e'],[.5,1,0,'man7','e'],[1.5,1,0,'plum','d'],[0,1,1,'E','b'],[0,2,0,'orchid','d']].map(([x,y,z,f,k])=>({x,y,z,f,k}))});
@@ -608,9 +678,10 @@ function tip(){if(!isL(g.id))return;const t=$('tip');
 const leave=()=>{const c=store.get('cur');open(c&&boardOf(c)?c:'j-'+Math.min(jnow(),JN))};
 
 /* The first time a twist appears, a short note explains it */
-const TIPS={gold:['Golden pairs: at some point two matching tiles will glow. Match them with each other within three moves to win an extra detail for your picture scroll.',()=>g.gold],hid:['Face-down tiles turn over by themselves as soon as they are free.',()=>g.t.some(t=>t[3]===1)],lock:['Chained tiles are locked. Match the two golden keys to open them all.',()=>g.t.some(t=>t[3]===2)],ice:['Frozen tiles are stuck in ice. Match any tile beside one, on the same level, and it thaws.',()=>g.t.some(t=>t[3]===3)],dark:['Part of this board is in the dark. Match the two red lanterns to light it up.',()=>g.t.some(t=>t[3]===4)],wind:['A gusty board: when you match two winds, a few tiles nearby swap places. It can always still be cleared.',()=>g.wind],boss:['This is a dragon board. Every pair of dragons you match clears two more pairs for you.',()=>g.boss]};
+const TIPS={gold:['Golden pairs: at some point two matching tiles will glow. Match them with each other within three moves to win an extra detail for your picture scroll.',()=>g.gold],hid:['Face-down tiles turn over by themselves as soon as they are free.',()=>g.t.some(t=>t[3]===1)],lock:['Chained tiles are locked. Match the two golden keys to open them all.',()=>g.t.some(t=>t[3]===2)],ice:['Frozen tiles are stuck in ice. Match any tile beside one, on the same level, and it thaws.',()=>g.t.some(t=>t[3]===3)],dark:['Part of this board is in the dark. Match the two red lanterns to light it up.',()=>g.t.some(t=>t[3]===4)],wind:['A gusty board: when you match two winds, a few tiles nearby swap places. It can always still be cleared.',()=>g.wind],tray:['Tap any tile with nothing on top of it and it goes into the tray. Matching pairs disappear. The tray holds four, so fill it without a match and the level is over.',()=>isT(g.id)],boss:['This is a dragon board. Every pair of dragons you match clears two more pairs for you.',()=>g.boss]};
 let noting='';
-function meet(){noting='';if(isL(g.id)||g.done)return;for(const k in TIPS)if(!rec.met[k]&&TIPS[k][1]()){noting=k;const t=$('tip');t.hidden=false;t.firstElementChild.textContent=TIPS[k][0];t.lastElementChild.textContent='Got it';return}$('tip').hidden=true}
+function meet(){meet2();if(isT(g.id))fit()}
+function meet2(){noting='';if(isL(g.id)||g.done)return;for(const k in TIPS)if(!rec.met[k]&&TIPS[k][1]()){noting=k;const t=$('tip');t.hidden=false;t.firstElementChild.textContent=TIPS[k][0];t.lastElementChild.textContent='Got it';return}$('tip').hidden=true}
 
 /* ---- Family challenge: the same deal on two devices. The code holds the board, the deal and the time to beat ---- */
 const SIZES=[['Quick',[61,2,4,8,11,12]],['Medium',[13,15,19,21,25,29,62,63]],['Long',[37,45,48,54,60,64,65,66]]],score=x=>x.sec+15*x.hints+30*x.shuf;
@@ -636,7 +707,8 @@ const time=s=>s<60?s+(s===1?' second':' seconds'):(s/60|0)+' min '+String(s%60).
 const copyText=t=>app?(app.copy(t),Promise.resolve()):navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject();
 /* ---- Updates (the GitHub version only; Google Play updates its own). The app checks each time it opens and calls appUpdate ----
    Each release: add its version and a few short lines here, for the note shown once after updating */
-const NEWS={'1.3.0':['The Endless road: new levels for as long as you like. It opens when you finish either journey.','Everyone gets the same endless levels, so you can compare how far you have got.'],
+const NEWS={'1.4.0':['Tray, a new way to play: tap tiles into a tray with four spaces, where pairs disappear. Fill it and the level is over.','A bright picture set and blue tiles, which you can use in the main game too. Look in Settings.'],
+'1.3.0':['The Endless road: new levels for as long as you like. It opens when you finish either journey.','Everyone gets the same endless levels, so you can compare how far you have got.'],
  '1.2.0':['Traditional rules: no undo and no shuffles. Run out of pairs and the level is over.','Prefer it gentler? Choose Classic or Relaxed under Rules in Settings. Each player can choose their own.','A board you have already started keeps the old rules until its next deal.'],
  '1.1.1':['Checks for updates every time you open the game.','Tidier board pictures in the menu.'],
  '1.1.0':['60 new levels in five new chapters. They open once you finish Spring.','New twists: frozen tiles, lanterns in the dark and gusts of wind.','Three seals to earn on every level. Look for them on the journey map.','Players: separate progress for each person on the phone.'],
@@ -662,23 +734,26 @@ function show(pic,h,t,s,btns){$('epic').innerHTML=pic[0]==='<'?pic:face(pic).htm
 function win(){
   if(isZ(g.id)){g.done=1;bar();save();const was=g;snd([392,494,587]);return void setTimeout(()=>{if(g===was)nextZen()},1100)}
   buzz('big');g.done=1;bar();const daily=isD(g.id),j=isJ(g.id)&&B.n,d=g.id.slice(2),k=B.id,old=rec.best[k],isBest=!old||g.sec<old,clean=!g.hints&&!g.shuf;
-  const en=isE(g.id)&&B.n,game0=B;if(isBest&&!isC(g.id)&&!en&&(j||!k.startsWith('j-')))rec.best[k]=g.sec;const had0=j?rec.s[j]||0:0;if(j)rec.s[j]=had0|1|(clean?2:0)|(g.sec<=target(j)?4:0);rec.run=Math.max(rec.run,g.run||0);const gold=g.gold?.st===2,first=j&&!rec.j[j],end=(j||en)&&(j||en)%12===0;if(gold)rec.golds++;rec.wins++;rec.pairs+=B.s.length/2;if(clean)rec.clean++;if(g.x)rec.expert++;
+  const rk=isT(g.id)?{e:'t',es:'ts',n:'Tray ',p:'t-'}:{e:'e',es:'es',n:'Endless ',p:'e-'},en=(isE(g.id)||isT(g.id))&&B.n,game0=B;if(isBest&&!isC(g.id)&&!en&&(j||!k.startsWith('j-')))rec.best[k]=g.sec;const had0=j?rec.s[j]||0:0;if(j)rec.s[j]=had0|1|(clean?2:0)|(g.sec<=target(j)?4:0);rec.run=Math.max(rec.run,g.run||0);const gold=g.gold?.st===2,first=j&&!rec.j[j],end=(j||en)&&(j||en)%12===0;if(gold)rec.golds++;rec.wins++;rec.pairs+=B.s.length/2;if(clean)rec.clean++;if(g.x)rec.expert++;
   let extra='';
   if(daily){if(d===day()&&rec.last!==d){rec.streak=rec.last===day(-1)?rec.streak+1:1;rec.last=d;rec.top=Math.max(rec.top,rec.streak)}
     const had=sealed(d.slice(0,7));rec.days[d]=1;extra=!had&&sealed(d.slice(0,7))?' You have earned the seal for '+monthName(d.slice(0,7))+'.':d===day()?' Daily streak: '+many(rec.streak,'day')+'.':''}
   if(j){rec.j[j]=Math.max(rec.j[j]||0,clean?2:1);if(gold){extra=rec.gold[j]?' You matched the golden pair.':' The golden pair adds a detail to the scroll.';rec.gold[j]=1}if(end)extra+=' '+B.c.name+' complete.'+(jnow()>JN?' You have cleared all 120 levels.':j%60===0?'':' Next chapter: '+CH[j/12].name+'.')+(j===12&&first?' The Mountain chapter is open too.':'')}
   if(isW(g.id))rec.weeks[d]=1;
-  if(en){rec.es[en]=(rec.es[en]||0)|1|(clean?2:0)|(g.sec<=goal(B)?4:0);rec.e=Math.max(rec.e,en);if(gold)extra=' You matched the golden pair.'}
+  if(en){rec[rk.es][en]=(rec[rk.es][en]||0)|1|(clean?2:0)|(g.sec<=goal(B)?4:0);rec[rk.e]=Math.max(rec[rk.e],en);if(gold)extra=' You matched the golden pair.'}
   if(j&&first&&road()&&(j===60||j===JN))extra+=' The Endless road is open.';
   store.set('rec',rec);save();
   const next=BOARDS[(BOARDS.indexOf(B)+1)%BOARDS.length],game=g;
   if(isC(g.id)){const sc=score(g),r=duel(),code=ccode(g.id,sc),who=r&&(r.name||'the other player'),tl=!r?'Your time is set':sc<r.sec?'You win':sc===r.sec?'A dead heat':'Not this time';
     return void setTimeout(()=>{if(g!==game)return;snd([523,659,784,1047]);show(pick(HON),tl,`Your time: ${time(sc)}${g.hints||g.shuf?', including penalties for hints and shuffles':''}.`+(r?` ${r.name||'Time to beat'}: ${time(r.sec)}.`:''),'Send this code so someone can play the same deal: '+code,[...(app?[['Share code',()=>app.share('Can you beat '+time(sc)+' at Tile & Error? Challenge code: '+code)]]:[]),['Copy code',b=>copyText(code).then(()=>b.textContent='Copied',()=>b.textContent='Copy it by hand')],['Try again',()=>open(game.id,1)],['Menu',()=>menu()]])},finale())}
-  setTimeout(()=>{if(g!==game)return;snd([523,659,784,1047]);show(j&&opt.twist?scroll((j-1)/12|0,first?j:0):pick(HON),pick(['Board cleared','Beautifully done','Well played']),
+  setTimeout(()=>{if(g!==game)return;snd([523,659,784,1047]);show(j&&opt.twist?scroll((j-1)/12|0,first?j:0):isT(g.id)?pick(Object.keys(ART)):pick(HON),pick(['Board cleared','Beautifully done','Well played']),
     `${B.s.length} tiles matched.${extra}`,
     `${time(g.sec)}${isBest&&old&&!en?', a new best':''}. ${clean?'No hints or shuffles':many(g.hints,'hint')+', '+many(g.shuf,'shuffle')}.`,
-    en?[['Next: Endless '+(en+1),()=>open('e-'+(en+1))],['Play again',()=>open(game.id,1)],['Menu',()=>menu()]]:isW(game.id)?[['Menu',()=>menu()],['Play again',()=>open(game.id,1)]]:daily?[['Open the calendar',()=>menu('calendar')],['Menu',()=>menu()]]:j?[jnow()<=JN?['Next: '+jboard(j%60&&isOpen(j+1)?j+1:jnow()).name,(q=>()=>open('j-'+q))(j%60&&isOpen(j+1)?j+1:jnow())]:['See the journey',()=>menu('journey')],['Play again',()=>open(game.id,1)],...(end?[['See the scroll',()=>menu('scrolls')]]:[])]:[['Next: '+next.name,()=>open(next.id)],['Play again',()=>open(game.id,1)]]);if(j)$('seals').innerHTML=sealsHtml(rec.s[j],game0);if(en)$('seals').innerHTML=sealsHtml(rec.es[en],game0)},finale(end))}
+    en?[['Next: '+rk.n+(en+1),()=>open(rk.p+(en+1))],['Play again',()=>open(game.id,1)],['Menu',()=>menu()]]:isW(game.id)?[['Menu',()=>menu()],['Play again',()=>open(game.id,1)]]:daily?[['Open the calendar',()=>menu('calendar')],['Menu',()=>menu()]]:j?[jnow()<=JN?['Next: '+jboard(j%60&&isOpen(j+1)?j+1:jnow()).name,(q=>()=>open('j-'+q))(j%60&&isOpen(j+1)?j+1:jnow())]:['See the journey',()=>menu('journey')],['Play again',()=>open(game.id,1)],...(end?[['See the scroll',()=>menu('scrolls')]]:[])]:[['Next: '+next.name,()=>open(next.id)],['Play again',()=>open(game.id,1)]]);if(j)$('seals').innerHTML=sealsHtml(rec.s[j],game0);if(en)$('seals').innerHTML=sealsHtml(rec[rk.es][en],game0)},finale(end))}
+/* No way on: a full tray, or no free pairs */
+const ended=()=>isT(g.id)?g.tray.length>=SLOTS:live().length>0&&!pairsNow().length;
 function stuck(){
+  if(isT(g.id))return lose();
   bar();const n=live().length,over=strict(),fresh=isD(g.id)||isW(g.id)?[]:[['New deal',()=>open(g.id,1)]];snd(over?[330,294,220,165]:[300,220],.3,over?.2:.1);
   if(over)return show('white',isJ(g.id)||isE(g.id)?'Level over':'Game over','No free pairs left, with '+n+' tiles to go.','This deal can be cleared, so it is worth another try.',[['Try again',again],...fresh,['Menu',()=>menu()]]);
   const k=spare();show('white','No pairs left','There are no free matching tiles.',k===Infinity?'A shuffle always leaves a board you can clear.':k?'A shuffle always leaves a board you can clear. You have '+many(k,'shuffle')+' left.':opt.expert?'Expert mode has no shuffles, but you can still undo.':'You have used all your shuffles, but you can still undo.',[...(k?[['Shuffle',shuffle]]:[]),['Undo',undo],['Start again',again]])}
@@ -747,14 +822,19 @@ const dt=(y,m,d)=>[y,m,d].map(n=>String(n).padStart(2,'0')).join('-'),FIRST='202
 const monthName=m=>new Date(m+'-15T12:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}),daysIn=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 const sealed=m=>Array.from({length:daysIn(m)},(_,i)=>rec.days[dt(m.slice(0,4),m.slice(5),i+1)]).every(Boolean),shift=(m,o)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+o,1);return dt(d.getFullYear(),d.getMonth()+1,1).slice(0,7)};
 const mid=id=>{const s=store.get('g:'+id);return s&&!s.done&&s.h?.length>0};
+/* The map for a run of endless levels, twelve to a page */
+function roadMap(e,es,name,make,intro,foot){const k=e+'-',top=rec[e],last=top/12|0,pg=Math.max(0,Math.min(last,page)),total=Object.values(rec[es]).reduce((a,v)=>a+(v&1)+(v>>1&1)+(v>>2&1),0);return`<p>${intro} ${top?`You have cleared ${top}, with ${total} seals.`:''}</p>
+  <div class="top"><button class="btn" data-page="${pg-1}" ${pg?'':'disabled style="opacity:.35"'}>Earlier</button><h3>${pg*12+1} to ${pg*12+12}</h3><button class="btn" data-page="${pg+1}" ${pg<last?'':'disabled style="opacity:.35"'}>Later</button></div>
+  <div class="grid" data-table="${make(pg*12+1).c.table}">${Array.from({length:12},(_,i)=>pg*12+i+1).filter(n=>n<=top+1).map(n=>{const b=make(n);return`<button data-open="${k+n}" aria-current="${n>top}">${mini(b)}<span><b>${name} ${n}</b>${n%12||e!=='e'?'':'Dragon board, '}${b.s.length} tiles<br>${mid(k+n)?'In progress':n<=top?dots(rec[es][n]):'Ready. Target '+time(goal(b))}</span></button>`}).join('')}</div><p class="soft">${foot}</p>`}
 let page=0,at='home',month=day().slice(0,7),chap=0;
 const VIEWS={
  home:['Menu',()=>{const t=day(),n=jnow(),run=rec.last===t||rec.last===day(-1)?rec.streak:0,jd=Object.keys(rec.j).length;
   return`${app&&upd?`<button class="card" data-do="update" style="background:#8a5d00">${face('key').html}<span><b>Update ready</b>Version ${esc(upd.version)}. Tap to see what’s new</span></button>`:''}${people.length>1?`<button class="btn" data-go="people">Playing as ${h(nameOf(who))}. Change</button>`:''}<button class="card j" data-open="j-${Math.min(n,JN)}">${face('green').html}<span><b>${n>JN?'Journey complete':jd?'Continue the journey':'Start the journey'}</b>${n>JN?'Play the last board again':'Level '+((n-1)%60+1)+': '+jboard(n).name+(jd?'<br>'+jd+' of '+JN+' cleared':'')}</span></button>
   ${road()?`<button class="card" data-open="e-${rec.e+1}" style="background:#4a2f7a">${face('bam1').html}<span><b>Endless road</b>${mid('e-'+(rec.e+1))?'Carry on with level':'Level'} ${rec.e+1}</span></button>`:''}
+  <button class="card" data-open="t-${rec.t+1}" style="background:#0f6cab">${wrap(ART.man5[1]())}<span><b>Tray</b>${mid('t-'+(rec.t+1))?'Carry on with level':rec.t?'Level':'Something different. Level'} ${rec.t+1}</span></button>
   <button class="card" data-open="d-${t}">${face('plum').html}<span><b>Daily board</b>${rec.days[t]?'Done for today. Play it again?':(mid('d-'+t)?'Carry on with ':'Today: ')+dailyBoard(t).name}${run?'<br>Streak: '+many(run,'day'):''}</span></button>
   <div class="grid"><button data-open="w-${weekOf()}">${mini(wboard(weekOf()))}<b>Board of the week</b>${wboard(weekOf()).name}, ${wboard(weekOf()).s.length} tiles. ${mid('w-'+weekOf())?'In progress':rec.weeks[weekOf()]?'Cleared':'New every Monday'}</button><button data-do="zen">${mini(jboard(25))}<span><b>Zen</b>Board after board. No scores, times or records</span></button></div>
-  <div class="tabs"><button data-do="lesson">How to play</button><button data-go="journey">Journey map</button><button data-go="scrolls">Scrolls</button>${road()?'<button data-go="road">Endless map</button>':''}<button data-go="challenge">Challenge</button><button data-go="calendar">Calendar</button><button data-go="stats">Stats</button><button data-go="guide">Tile guide</button><button data-go="backup">Backup</button>${people.length>1?'':'<button data-go="people">Players</button>'}<button data-go="settings">Settings</button></div>
+  <div class="tabs"><button data-do="lesson">How to play</button><button data-go="journey">Journey map</button><button data-go="scrolls">Scrolls</button>${road()?'<button data-go="road">Endless map</button>':''}${rec.t?'<button data-go="trays">Tray map</button>':''}<button data-go="challenge">Challenge</button><button data-go="calendar">Calendar</button><button data-go="stats">Stats</button><button data-go="guide">Tile guide</button><button data-go="backup">Backup</button>${people.length>1?'':'<button data-go="people">Players</button>'}<button data-go="settings">Settings</button></div>
   <div class="row" ${isL(g.id)?'hidden style="display:none"':''}><button class="btn" data-do="again">Restart this deal</button>${isD(g.id)||isW(g.id)||isZ(g.id)||isC(g.id)?'':'<button class="btn" data-do="fresh">New deal</button>'}</div>
   <h3>Classic boards</h3><div class="grid">${BOARDS.map(b=>`<button data-open="${b.id}" data-b="${b.id}" aria-current="${g.id===b.id}">${mini(b)}<span><b>${b.name}</b>${b.s.length} tiles. ${mid(b.id)?'In progress':rec.best[b.id]?'Best: '+time(rec.best[b.id]):b.note}</span></button>`).join('')}</div>
   <p class="soft">Tap two matching tiles to remove them. A tile is free if nothing sits on top of it and its left or right side is open. Any flower matches any flower, and any season matches any season. Run out of free pairs and the level is over, but every deal can be cleared. Pinch to zoom in, then drag to move around.</p><p class="soft">A Titan EJ Studios game</p>`}],
@@ -763,10 +843,8 @@ const VIEWS={
   ${opt.twist?'<p class="soft">In this chapter: '+['golden pairs','golden pairs and face-down tiles','golden pairs and locked tiles','golden pairs, with face-down and locked tiles by turns','golden pairs, face-down tiles and locked tiles','golden pairs and frozen tiles','golden pairs and gusts of wind','golden pairs and lanterns in the dark','golden pairs, with ice, wind and lanterns by turns','golden pairs, ice, wind and lanterns together'][chap]+'. The last level is a dragon board.</p>':''}
   <div class="grid" data-table="${c.table}">${c.lv.map((v,i)=>{const k=chap*12+i+1,b=jboard(k),op=isOpen(k);return`<button data-open="j-${k}" ${op?'':'disabled'} aria-current="${op&&!rec.j[k]}">${mini(b)}<span><b>${i+1}. ${h(v.name)}</b>${opt.twist&&i===11?'Dragon board, ':''}${b.s.length} tiles<br>${!op?'Locked':mid('j-'+k)?'In progress':rec.j[k]?dots(rec.s[k]):'Ready. Target '+time(target(k))}</span></button>`}).join('')}</div>
   <p class="soft">Each level has three seals: one for clearing it, one for using no hints or shuffles, and one for beating its target time. You can earn them on different goes. ${road()?'':'Finish either journey to open the Endless road, which never runs out of levels.'}</p>`}],
- road:['Endless road',()=>{const last=(rec.e/12|0),pg=Math.max(0,Math.min(last,page)),total=Object.values(rec.es).reduce((a,v)=>a+(v&1)+(v>>1&1)+(v>>2&1),0);return`<p>Level after level, for as long as you like. Everyone gets the same ones, so compare how far you have got. ${rec.e?`You have cleared ${rec.e}, with ${total} seals.`:''}</p>
-  <div class="top"><button class="btn" data-page="${pg-1}" ${pg?'':'disabled style="opacity:.35"'}>Earlier</button><h3>${pg*12+1} to ${pg*12+12}</h3><button class="btn" data-page="${pg+1}" ${pg<last?'':'disabled style="opacity:.35"'}>Later</button></div>
-  <div class="grid" data-table="${ETAB[pg%ETAB.length]}">${Array.from({length:12},(_,i)=>pg*12+i+1).filter(n=>n<=rec.e+1).map(n=>{const b=eboard(n);return`<button data-open="e-${n}" aria-current="${n>rec.e}">${mini(b)}<span><b>Endless ${n}</b>${n%12?'':'Dragon board, '}${b.s.length} tiles<br>${mid('e-'+n)?'In progress':n<=rec.e?dots(rec.es[n]):'Ready. Target '+time(goal(b))}</span></button>`}).join('')}</div>
-  <p class="soft">It gets harder for the first fifty levels or so, then stays tough, with an easier one now and then. Every twelfth is a dragon board.</p>`}],
+ road:['Endless road',()=>roadMap('e','es','Endless',eboard,'Level after level, for as long as you like. Everyone gets the same ones, so compare how far you have got.','It gets harder for the first fifty levels or so, then stays tough, with an easier one now and then. Every twelfth is a dragon board.')],
+ trays:['Tray map',()=>roadMap('t','ts','Tray',tboard,'New levels for as long as you like, the same for everyone.','It gets harder for the first forty levels or so, then levels off. Face-down tiles join in from level 8.')],
  people:['Players',()=>`<p>Everyone has their own progress, streaks and settings.</p>${people.map(p=>`<div class="row" style="align-items:center;flex-wrap:nowrap"><button class="btn ${p.id===who?'go':''}" data-who="${p.id}" style="flex:3 1 0;text-align:left">${h(nameOf(p.id))}${p.id===who?' (playing)':''}</button>${p.id===who?'':`<button class="btn" data-gone="${p.id}" style="flex:1 1 0">Remove</button>`}</div>`).join('')}
   <label for="pname" style="border:0;min-height:0">${h(nameOf(who))}’s name</label><input class="field" id="pname" maxlength="16" autocomplete="off" value="${h(people.find(p=>p.id===who).name)}">
   ${people.length<6?'<h3>Add someone</h3><input class="field" id="pnew" maxlength="16" autocomplete="off" placeholder="Their name" aria-label="New player’s name"><button class="btn go" data-do="join">Add and start</button>':''}<p id="said" role="status"></p>`],
@@ -777,7 +855,7 @@ const VIEWS={
   <div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<span>${d}</span>`).join('')}${'<i></i>'.repeat(lead)}${Array.from({length:n},(_,i)=>{const d=dt(month.slice(0,4),month.slice(5),i+1);return`<button data-open="d-${d}" class="${rec.days[d]?'done':''} ${d===t?'now':''}" ${d>t?'disabled':''} aria-label="${i+1} ${monthName(month)}${rec.days[d]?', cleared':''}">${i+1}</button>`}).join('')}</div>
   <p>${sealed(month)?'Every day cleared. The seal for '+monthName(month)+' is yours.':got+' of '+n+' days cleared. Clear them all to earn the month’s seal.'}</p><p class="soft">Red days are done. Tap any past day to fill it in. Boards get harder from Monday to Sunday. Only the current day’s board counts towards your streak.</p>`}],
  stats:['Stats',()=>{const seals=[...new Set(Object.keys(rec.days).map(d=>d.slice(0,7)))].filter(sealed).length,run=rec.last===day()||rec.last===day(-1)?rec.streak:0;
-  return`<div class="nums">${[[rec.wins,'boards cleared'],[rec.pairs,'pairs matched'],[rec.clean,'wins without hints or shuffles'],[rec.expert,'expert wins'],[rec.golds,'golden pairs'],[rec.run,'longest match run'],[run,'day streak'],[rec.top,'longest streak'],[Object.keys(rec.j).length+'/'+JN,'journey levels'],[rec.e,'endless levels'],[Object.values(rec.s).reduce((a,v)=>a+(v&1)+(v>>1&1)+(v>>2&1),0)+'/'+JN*3,'seals'],[seals,seals===1?'monthly seal':'monthly seals'],[Object.keys(rec.weeks).length,'weekly boards']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')}</div>
+  return`<div class="nums">${[[rec.wins,'boards cleared'],[rec.pairs,'pairs matched'],[rec.clean,'wins without hints or shuffles'],[rec.expert,'expert wins'],[rec.golds,'golden pairs'],[rec.run,'longest match run'],[run,'day streak'],[rec.top,'longest streak'],[Object.keys(rec.j).length+'/'+JN,'journey levels'],[rec.e,'endless levels'],[rec.t,'tray levels'],[Object.values(rec.s).reduce((a,v)=>a+(v&1)+(v>>1&1)+(v>>2&1),0)+'/'+JN*3,'seals'],[seals,seals===1?'monthly seal':'monthly seals'],[Object.keys(rec.weeks).length,'weekly boards']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')}</div>
   <h3>Best times</h3><dl class="rows">${BOARDS.map(b=>`<div><dt>${b.name}</dt><dd>${rec.best[b.id]?time(rec.best[b.id]):'Not cleared yet'}</dd></div>`).join('')}</dl><p class="soft">Zen boards are not counted. ${app?'Progress is saved on this phone, and in your phone’s Google backup if that is turned on.':'Everything is saved on this device only, so make a backup now and then.'}</p>`}],
  guide:['Tile guide',()=>{const one=(f,t)=>{const F=face(f);return`<div>${F.html.replace('<svg','<svg class="'+F.cls+'"')}${t||F.name}</div>`},suit=(s,h,t)=>`<h3>${h}</h3><p class="soft">${t}</p><div class="guide">${[1,2,3,4,5,6,7,8,9].map(n=>one(s+n,String(n))).join('')}</div>`;
   return suit('dot','Dots','Also called circles. They stand for coins.')+suit('bam','Bamboo','Sticks that stand for strings of coins. The one is traditionally a bird.')+suit('man','Characters','The top character is the number. The red one below means ten thousand.')
@@ -787,14 +865,14 @@ const VIEWS={
  backup:['Backup',()=>`<h3>Your code</h3><p class="soft">Holds ${people.length>1?h(nameOf(who))+'’s':'your'} journey, calendar, stats and settings. Keep it somewhere safe, such as a message to yourself. Boards you are part-way through are not included.</p><textarea id="code" readonly aria-label="Your backup code"></textarea><div class="row"><button class="btn go" data-do="copy">Copy code</button>${app?'<button class="btn" data-do="share">Share code</button>':''}</div>
   <h3>Restore</h3><p class="soft">Paste a code here. It is added to what is on this device, keeping the best of both, so nothing is lost.</p><textarea id="paste" aria-label="Paste a backup code" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea><button class="btn" data-do="restore">Restore</button><p id="said" role="status"></p>`],
  settings:['Settings',()=>{const sw=(k,l,n)=>`<label for="o-${k}"><span>${l}${n?`<br><span class="soft" style="font-weight:400">${n}</span>`:''}</span><input type="checkbox" id="o-${k}" data-opt="${k}" ${opt[k]?'checked':''}></label>`,seg=(k,v)=>`<div class="tabs">${v.map(([x,l])=>`<button data-set="${k}:${x}" aria-pressed="${opt[k]===x}">${l}</button>`).join('')}</div>`;
-  return`<h3>Rules</h3>${seg('rules',[['traditional','Traditional'],['classic','Classic'],['relaxed','Relaxed']])}<p class="soft">${{traditional:'No undo and no shuffles. Run out of pairs and the level is over.',classic:'Undo as much as you like, with three shuffles for each board.',relaxed:'Undo and shuffle as much as you like.'}[opt.rules]} Hints are always there, unless you turn on expert mode. A change starts with your next deal. Zen and challenges are always relaxed.</p><h3>Table</h3>${seg('table',[['auto','By chapter'],['jade','Jade'],['rosewood','Rosewood'],['midnight','Midnight']])}<h3>Tiles</h3>${seg('tiles',[['ivory','Ivory'],['black','Black']])}${seg('set',[['classic','Standard'],['plain','Plain'],['painted','Painted']])}<h3>Buttons</h3>${seg('hand',[['right','Right-handed'],['left','Left-handed']])}<p class="soft">On a wide screen this chooses which side the buttons sit on. On a phone held upright it reverses their order.</p>
+  return`<h3>Rules</h3>${seg('rules',[['traditional','Traditional'],['classic','Classic'],['relaxed','Relaxed']])}<p class="soft">${{traditional:'No undo and no shuffles. Run out of pairs and the level is over.',classic:'Undo as much as you like, with three shuffles for each board.',relaxed:'Undo and shuffle as much as you like.'}[opt.rules]} Hints are always there, unless you turn on expert mode. A change starts with your next deal. Zen and challenges are always relaxed.</p><h3>Table</h3>${seg('table',[['auto','By chapter'],['jade','Jade'],['rosewood','Rosewood'],['midnight','Midnight']])}<h3>Tiles</h3>${seg('tiles',[['ivory','Ivory'],['black','Black'],['blue','Blue']])}${seg('set',[['classic','Standard'],['plain','Plain'],['painted','Painted'],['pictures','Pictures']])}<p class="soft">Tray always uses blue tiles with pictures.</p><h3>Buttons</h3>${seg('hand',[['right','Right-handed'],['left','Left-handed']])}<p class="soft">On a wide screen this chooses which side the buttons sit on. On a phone held upright it reverses their order.</p>
   <div>${sw('twist','Journey twists','Golden pairs, ice, lanterns, wind, dragon boards and more. Changes from the next deal')+sw('big','Large print','Bigger numbers and stronger contrast')+sw('dim','Dim blocked tiles')+sw('warn','Dead-end warning','Tells you when the board can no longer be cleared')+sw('expert','Expert mode','No hints, shuffles, warnings or auto-finish, whichever rules you choose')+(app?sw('buzz','Vibration','A small tap when tiles match'):'')+sw('snd','Sounds')+sw('music','Music','Slow plucked strings')}${app?`<label for="remind"><span>Daily reminder<br><span class="soft" style="font-weight:400">Only if you have not played the daily board</span></span><input type="checkbox" id="remind" ${app.reminder()?'checked':''}></label>${app.reminder()?`<label for="remindat">Remind me at<input class="field" style="width:130px" type="time" id="remindat" value="${app.reminder()}"></label>`:''}`:''}</div>${app?`<h3>About</h3><p class="soft">Tile &amp; Error ${esc(app.version())}</p><div class="row">${app.canUpdate()?'<button class="btn" data-do="check">Check for updates</button>':''}${NEWS[app.version()]?'<button class="btn" data-do="news">What’s new</button>':''}<button class="btn" data-do="report">Report a problem</button></div><p class="soft">Report a problem opens an email with your app version and phone model filled in. Nothing is sent until you press send.</p>`:''}`}]};
 function draw(v,keep){at=v;$('mh').textContent=VIEWS[v][0];$('view').innerHTML=VIEWS[v][1]();$('back').style.visibility=v==='home'?'hidden':'';if(!keep)$('menu').scrollTop=0;if(v==='backup')pack().then(c=>{if($('code'))$('code').value=c})}
 function menu(v='home'){page=rec.e/12|0;month=day().slice(0,7);chap=isJ(g.id)?(B.n-1)/12|0:(Math.min(jnow(),JN)-1)/12|0;draw(v);if(!$('menu').open)$('menu').showModal();$('menu').scrollTop=0}
 function again(){while(g.h.length)back();if(g.gold)g.gold={k:g.gold.k,st:0};run=0;g.run=0;g.sec=g.hints=g.shuf=g.su=g.done=0;g.r=opt.rules;look();g.x=opt.expert?1:0;sel=-1;clearHint();paintAll();save();think();toast('Back to the start.')}
 $('view').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;const d=b.dataset,shut=()=>$('menu').close();
-  if(d.open){shut();open(d.open)}else if(d.go)draw(d.go);else if(d.chap){chap=+d.chap;draw(at,1)}else if(d.duel){shut();challenge('c-'+pick(SIZES[+d.duel][1])+'-'+(Math.random()*46656|0).toString(36))}
-  else if(d.do==='accept'){const r=readCode($('ccode').value);if(!r)$('said').textContent='That code does not look right. Check each letter and number.';else{shut();challenge(r.id,{sec:r.sec,name:r.name})}}else if(d.page){page=+d.page;draw('road',1)}else if(d.month){month=shift(month,+d.month);draw('calendar',1)}
+  if(d.open){shut();open(d.open)}else if(d.go){page=(d.go==='trays'?rec.t:rec.e)/12|0;draw(d.go)}else if(d.chap){chap=+d.chap;draw(at,1)}else if(d.duel){shut();challenge('c-'+pick(SIZES[+d.duel][1])+'-'+(Math.random()*46656|0).toString(36))}
+  else if(d.do==='accept'){const r=readCode($('ccode').value);if(!r)$('said').textContent='That code does not look right. Check each letter and number.';else{shut();challenge(r.id,{sec:r.sec,name:r.name})}}else if(d.page){page=+d.page;draw(at,1)}else if(d.month){month=shift(month,+d.month);draw('calendar',1)}
   else if(d.do==='again'){shut();again()}else if(d.who){shut();swap(+d.who)}else if(d.gone){if(b.dataset.sure){remove(+d.gone);draw('people',1)}else{b.dataset.sure=1;b.textContent='Delete all?';$('said').textContent='This deletes '+nameOf(+d.gone)+'’s progress for good. Tap again to do it.'}}
   else if(d.do==='join'){const n=$('pnew').value.trim();if(!n)$('said').textContent='Type a name first.';else{const id=Math.max(...people.map(p=>p.id))+1;people.push({id,name:n});shut();swap(id);opt.name=n.replace(/[^A-Za-z]/g,'').slice(0,12);store.set('opt',opt)}}
   else if(d.do==='zen'){shut();zen()}else if(d.do==='lesson'){shut();lesson()}
@@ -814,7 +892,7 @@ function remove(id){if(id===who)return;people=people.filter(p=>p.id!==id);bare.s
 $('back').onclick=()=>draw('home');$('close').onclick=()=>$('menu').close();
 $('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
 /* Closing the result with the phone's back gesture still leaves somewhere to go */
-$('end').addEventListener('cancel',()=>{if(isL(g.id))setTimeout(leave);else if(g.done||live().length&&!pairsNow().length)setTimeout(menu)});
+$('end').addEventListener('cancel',()=>{if(isL(g.id))setTimeout(leave);else if(g.done||ended())setTimeout(menu)});
 
 /* ---- Backup codes: the saved records, squeezed and written as letters. gzip's own checksum catches a damaged code ---- */
 const pipe=async(bytes,s)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer());
@@ -827,10 +905,10 @@ function merge(o){ /* Every value is checked, since a code could have been typed
   for(const[k,v]of Object.entries(obj(q.j)))if(+k>=1&&+k<=JN&&Number.isInteger(+k)&&num(v))rec.j[+k]=Math.max(rec.j[+k]||0,Math.min(2,num(v)));
   for(const k in rec.j)rec.s[k]=(rec.s[k]||0)|1|(rec.j[k]>1?2:0);for(const[k,v]of Object.entries(obj(q.s)))if(rec.j[k]&&num(v))rec.s[k]|=num(v)&7;
   for(const[k,v]of Object.entries(obj(q.gold)))if(+k>=1&&+k<=JN&&Number.isInteger(+k)&&v)rec.gold[+k]=1;
-  rec.e=Math.max(rec.e,Math.min(99999,num(q.e)));for(const[k,v]of Object.entries(obj(q.es)))if(/^[1-9]\d{0,4}$/.test(k)&&+k<=rec.e)rec.es[k]=(rec.es[k]||0)|num(v)&7;
+  rec.e=Math.max(rec.e,Math.min(99999,num(q.e)));for(const[k,v]of Object.entries(obj(q.es)))if(/^[1-9]\d{0,4}$/.test(k)&&+k<=rec.e)rec.es[k]=(rec.es[k]||0)|num(v)&7;rec.t=Math.max(rec.t,Math.min(99999,num(q.t)));for(const[k,v]of Object.entries(obj(q.ts)))if(/^[1-9]\d{0,4}$/.test(k)&&+k<=rec.t)rec.ts[k]=(rec.ts[k]||0)|num(v)&7;
   for(const s of['days','weeks'])for(const k in obj(q[s]))if(D8.test(k)&&k<=day())rec[s][k]=1;
   if(D8.test(q.last)&&q.last<=day()&&(q.last>rec.last||q.last===rec.last&&num(q.streak)>rec.streak)){rec.last=q.last;rec.streak=num(q.streak)}rec.top=Math.max(rec.top,rec.streak);
-  const p=obj(o.opt),OK={rules:['traditional','classic','relaxed'],table:['auto','jade','rosewood','midnight'],tiles:['ivory','black'],set:['classic','plain','painted'],hand:['right','left']};
+  const p=obj(o.opt),OK={rules:['traditional','classic','relaxed'],table:['auto','jade','rosewood','midnight'],tiles:['ivory','black','blue'],set:['classic','plain','painted','pictures'],hand:['right','left']};
   for(const k in opt)if(OK[k]?OK[k].includes(p[k]):typeof opt[k]==='boolean'&&typeof p[k]==='boolean')opt[k]=p[k];
   store.set('rec',rec);store.set('opt',opt);status()}
 
@@ -850,7 +928,7 @@ setInterval(()=>{if(g&&!g.done&&!document.hidden&&!$('menu').open&&!$('end').ope
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&g)save()});
 
 /* ---- Start ---- */
-$('tip').lastElementChild.onclick=()=>{if(noting){rec.met[noting]=1;store.set('rec',rec);return meet()}$('tip').hidden=true;leave()};
+$('tip').lastElementChild.onclick=()=>{if(noting){rec.met[noting]=1;store.set('rec',rec);meet();return isT(g.id)&&fit()}$('tip').hidden=true;leave()};
 try{const wk='tae:'+pre()+'g:w-'+weekOf();Object.keys(localStorage).filter(k=>k.startsWith('tae:'+pre()+'g:w-')&&k!==wk).forEach(k=>localStorage.removeItem(k))}catch{}
 try{Object.keys(localStorage).filter(k=>k.startsWith('tae:'+pre()+'g:d-')&&k!=='tae:'+pre()+'g:d-'+day()&&!mid(k.slice(6+pre().length))).forEach(k=>localStorage.removeItem(k))}catch{}
 /* Opens the current player's board, or the lesson if they are new */

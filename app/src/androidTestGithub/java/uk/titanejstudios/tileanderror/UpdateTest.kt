@@ -4,11 +4,7 @@ import android.graphics.Bitmap
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -21,7 +17,6 @@ import java.io.InputStream
 import java.security.MessageDigest
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.regex.Pattern
 
 /** The update pop-up, using a newer build that tests/phone.sh leaves on the phone in place of GitHub. */
 @RunWith(AndroidJUnit4::class)
@@ -93,7 +88,7 @@ class UpdateTest {
         app.close()
     }
 
-    /** Run last and on its own by phone.sh: installing the update ends this process, which is the point. */
+    /** Run last and on its own by phone.sh, which answers Android's confirmation. Installing ends this process. */
     @Test
     fun installsTheUpdate() {
         val sha = MessageDigest.getInstance("SHA-256").digest(newer.readBytes()).joinToString("") { "%02x".format(it) }
@@ -101,15 +96,9 @@ class UpdateTest {
         upToDate()
         open()
         waitFor("the pop-up by itself", "document.querySelector('#end').open&&document.querySelector('#eh').textContent.includes('99.0.0 is ready')")
-        Thread.sleep(700)
-        picture("8-update")
+        Thread.sleep(3_000)
         js("document.querySelector('#eb button').click()")
-        val device = UiDevice.getInstance(instrumentation)
-        val yes = device.wait(Until.findObject(By.clickable(true).text(Pattern.compile("(?i)update|install"))), 60_000)
-        assertNotNull("Android's own confirmation", yes)
-        picture("9-confirm")
-        yes.click()
-        Thread.sleep(60_000)
+        Thread.sleep(120_000)
     }
 
     /** As if this version's news has been seen, so an update is offered straight away. */

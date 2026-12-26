@@ -1,0 +1,45 @@
+# Makes a release when a pull request with a version in its title is merged (e.g. "v1.1.0: new boards"),
+# using the "## Release notes" part of its description. It tags the merge and starts the build on that tag.
+# A pull request without a version in its title is merged as normal, with no release.
+#
+# Merged before adding the signing key? Add it (docs/signing.md), then re-run this from the Actions tab.
+name: Release on merge
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Tag the release and build it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_KEY: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.KEYSTORE_PASSWORD != '' && secrets.KEY_ALIAS != '' }}
+        run: |
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" -q '.[0] // empty')
+          if [ -z "$pr" ]; then echo "Not a pull request merge, so no release"; exit 0; fi
+          title=$(jq -r '.title' <<< "$pr")
+          ver=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' <<< "$title" | head -1 || true)
+          if [ -z "$ver" ]; then echo "No version in the title, so no release"; exit 0; fi
+          if git rev-parse -q --verify "refs/tags/$ver" > /dev/null; then echo "$ver is already released"; exit 0; fi
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::error::Not released yet: add the signing secrets (docs/signing.md), then re-run this job."; exit 1
+          fi
+          jq -r '.body // ""' <<< "$pr" | tr -d '\r' | awk '/^## Release notes/{f=1; next} /^## /{f=0} /^🤖/{f=0} f' | sed -e '/./,$!d' > notes.md
+          [ -s notes.md ] || echo "$title" > notes.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            tag -a "$ver" -F notes.md "$GITHUB_SHA"
+          git push origin "$ver"
+          # Tags pushed from here don't start other workflows by themselves, so start the build on it.
+          gh workflow run build.yml --ref "$ver"
+          echo "Started the $ver release build"

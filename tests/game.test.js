@@ -1,0 +1,47 @@
+// Checks the game's own logic without a phone: node --test tests/game.test.jsgame.test.js
+// Reads the page as shipped, so it can never drift from what is in the app.
+const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const page = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/index.html'), 'utf8');
+const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
+const logic = script.slice(script.indexOf('/* ---- Tiles:'), script.indexOf('/* ---- Game state'));
+const G = new Function('performance', logic + ';return{BOARDS,jboard,wboard,dealFor,jdeal,rngOf,mk,SEEDS,solver}')(performance);
+
+const isFree = (s, on, i) => !s[i].up.some(j => on[j]) && (!s[i].l.some(j => on[j]) || !s[i].r.some(j => on[j]));
+
+test('the script has no syntax errors', () => { new vm.Script(script); });
+
+test('nothing loads from the internet', () => {
+  const urls = (page.match(/https?:\/\/[^"'`\s)]+/g) || []).filter(u => u !== 'http://www.w3.org/2000/svg');
+  assert.deepStrictEqual(urls, []);
+  for (const [, file] of page.matchAll(/url\((fonts\/[^)]+)\)/g)) assert.ok(fs.existsSync(path.join(__dirname, '../app/src/main/assets', file)), file);
+});
+
+test('every journey deal can be cleared, twists included', () => {
+  let deals = 0;
+  for (let n = 1; n <= 60; n++) for (const seed of G.SEEDS[n - 1]) {
+    const { o, s } = G.jdeal(n, G.rngOf('j' + n + ':' + seed)), on = new Uint8Array(s.length).fill(1);
+    for (const pair of o.ord) {
+      for (const i of pair) assert.ok(on[i] && isFree(s, on, i), `board ${n}, deal ${seed}`);
+      assert.strictEqual(G.mk(o[pair[0]]), G.mk(o[pair[1]]));
+      on[pair[0]] = on[pair[1]] = 0;
+    }
+    assert.ok(!on.some(Boolean)); deals++;
+  }
+  assert.strictEqual(deals, 360);
+});
+
+test('every board has an even number of tiles and nothing floating', () => {
+  const weeks = Array.from({ length: 60 }, (_, i) => G.wboard(new Date(Date.UTC(2026, 11, 21 + 7 * i)).toISOString().slice(0, 10)));
+  for (const b of [...G.BOARDS, ...Array.from({ length: 60 }, (_, i) => G.jboard(i + 1)), ...weeks]) {
+    assert.strictEqual(b.s.length % 2, 0, b.name);
+    for (const t of b.s) if (t.z) assert.ok(b.s.some(u => u.z === t.z - 1 && Math.abs(u.x - t.x) < 1 && Math.abs(u.y - t.y) < 1), b.name);
+  }
+});
+
+test('The Turtle uses a full 144-tile set', () => {
+  const b = G.BOARDS.find(b => b.id === 'classic'), o = G.dealFor(b, G.rngOf('set')), count = {};
+  b.s.forEach((_, i) => count[o[i]] = (count[o[i]] || 0) + 1);
+  assert.strictEqual(b.s.length, 144);
+  assert.strictEqual(Object.values(count).filter(n => n === 4).length, 34);
+  assert.strictEqual(Object.values(count).filter(n => n === 1).length, 8);
+});

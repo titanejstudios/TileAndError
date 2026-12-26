@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="felt">#1D6B50</color>
+    <color name="felt_deep">#124232</color>
+    <!-- Light and dark versions let the game follow the phone's theme -->
+    <style name="Theme.TileAndError" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/felt_deep</item>
+        <item name="android:colorAccent">#B8232A</item>
+    </style>
+</resources>

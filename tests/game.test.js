@@ -1,4 +1,4 @@
-// Checks the game's own logic without a phone: node --test tests/game.test.jsgame.test.js
+// Checks the game's own logic without a phone: node --test tests/game.test.js
 // Reads the page as shipped, so it can never drift from what is in the app.
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const page = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/index.html'), 'utf8');

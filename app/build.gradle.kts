@@ -5,7 +5,7 @@ plugins {
 
 // GitHub builds of a tag such as v1.2.0 pass the version in. The version code is worked out from it
 // (1.2.0 is 10200), so a newer version always installs over an older one.
-val appVersion: String = System.getenv("TILE_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.1.0"
+val appVersion: String = System.getenv("TILE_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.1.1"
 
 fun versionCodeFor(v: String): Int {
     val p = v.split('.', '-').mapNotNull { it.toIntOrNull() } + listOf(0, 0, 0)

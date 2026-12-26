@@ -1,0 +1,127 @@
+# Builds and tests Tile & Error on GitHub.
+#  - Every pull request and every push to main: checks the game, builds the app and plays it on a virtual phone.
+#  - A version tag such as v1.0.0: also publishes a release with the signed APK (to install) and AAB (for Google Play).
+#  - Merging a pull request with a version in its title makes that tag for you (release-on-merge.yml).
+#
+# Releases need your signing key in the repo's secrets: see docs/signing.md.
+name: Build Tile & Error
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Check the game (all 360 journey deals can be cleared)
+        run: node --test tests/game.test.js
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Build the app and look for mistakes
+        run: ./gradlew --no-daemon assembleDebug lintDebug bundleRelease
+
+      - name: Keep the test build (download from this run's Artifacts)
+        uses: actions/upload-artifact@v5
+        with:
+          name: tile-and-error-test-build
+          path: app/build/outputs/apk/debug/*.apk
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Let the virtual phone use the processor's speed-up
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build first
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+      - name: Play the game on a virtual phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash tests/phone.sh
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: phone-screenshots
+          path: phone/
+          if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, phone]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build the signed app
+        env:
+          KEY_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          TILE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          TILE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          TILE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEY_B64" ] || [ -z "$TILE_KEYSTORE_PASSWORD" ] || [ -z "$TILE_KEY_ALIAS" ]; then
+            echo "::error::Add the signing secrets first (docs/signing.md), then re-run this job."; exit 1
+          fi
+          echo "$KEY_B64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/release.jks"
+          export TILE_KEYSTORE="$RUNNER_TEMP/release.jks" TILE_VERSION_NAME="${GITHUB_REF_NAME#v}"
+          ./gradlew --no-daemon assembleRelease bundleRelease
+          rm -f "$RUNNER_TEMP/release.jks"
+          mkdir out
+          cp app/build/outputs/apk/release/app-release.apk "out/TileAndError-${GITHUB_REF_NAME}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "out/TileAndError-${GITHUB_REF_NAME}-play-store.aab"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > notes.md
+          [ -s notes.md ] || echo "Tile & Error $GITHUB_REF_NAME" > notes.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Tile & Error $GITHUB_REF_NAME" --notes-file notes.md
+          gh release upload "$GITHUB_REF_NAME" out/* --clobber

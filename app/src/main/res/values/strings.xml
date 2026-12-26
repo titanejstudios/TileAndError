@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tile &amp; Error</string>
+    <string name="reminder_channel">Daily board reminder</string>
+    <string name="reminder_title">Today’s daily board is ready</string>
+    <string name="reminder_text">Tap to play</string>
+    <string name="webview_old">Tile &amp; Error needs a newer version of Android System WebView, the part of Android that draws the game.\n\nUpdate it in the Play Store, then open the game again.</string>
+    <string name="webview_update">Update</string>
+</resources>

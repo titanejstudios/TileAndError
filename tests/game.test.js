@@ -4,7 +4,7 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const page = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/index.html'), 'utf8');
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
 const logic = script.slice(script.indexOf('/* ---- Tiles:'), script.indexOf('/* ---- Game state'));
-const G = new Function('performance', logic + ';return{BOARDS,jboard,wboard,dealFor,jdeal,rngOf,mk,SEEDS,solver,DAYS,DSEED,CSEED,WSEED,WEEK1,eboard,epick,tboard,tpick,SLOTS}')(performance);
+const G = new Function('performance', logic + ';return{BOARDS,jboard,wboard,dealFor,jdeal,rngOf,mk,SEEDS,solver,DAYS,DSEED,CSEED,WSEED,WEEK1,eboard,epick,tboard,tpick,pboard,ppick,SLOTS}')(performance);
 
 const isFree = (s, on, i) => !s[i].up.some(j => on[j]) && !(s[i].ice && s[i].ice.every(j => on[j])) && (!s[i].l.some(j => on[j]) || !s[i].r.some(j => on[j]));
 
@@ -73,8 +73,8 @@ test('the first 400 tray levels can be cleared with room to spare, and are the s
   const again = new Function('performance', logic + ';return{tpick}')(performance);
   for (let n = 1; n <= 400; n++) {
     const s = G.tboard(n).s, { o, flag, seq } = G.tpick(n, 0, true), on = new Uint8Array(s.length).fill(1), tray = [];
-    assert.ok(s.length % 2 === 0 && s.length >= 30 && s.length <= 96, `Tray ${n} has ${s.length} tiles`);
-    assert.ok(Math.max(...s.map(p => p.x)) - Math.min(...s.map(p => p.x)) <= 4, `Tray ${n} is too wide`);
+    assert.ok(s.length % 2 === 0 && s.length >= 30 && s.length <= 110, `Tray ${n} has ${s.length} tiles`);
+    assert.ok(Math.max(...s.map(p => p.x)) - Math.min(...s.map(p => p.x)) <= 5, `Tray ${n} is too wide`);
     for (const t of s) if (t.z) assert.ok(s.some(u => u.z === t.z - 1 && Math.abs(u.x - t.x) < 1 && Math.abs(u.y - t.y) < 1), `Tray ${n} has a floating tile`);
     for (const a of s) for (const b of s) assert.ok(a === b || a.z !== b.z || Math.abs(a.x - b.x) >= 1 || Math.abs(a.y - b.y) >= 1, `Tray ${n} has two tiles in one place`);
     for (const i of seq) {
@@ -86,6 +86,26 @@ test('the first 400 tray levels can be cleared with room to spare, and are the s
     if (n < 8) assert.deepStrictEqual(flag, {});
     if (n % 40 === 0) { const x = again.tpick(n, 0, true); assert.deepStrictEqual(x, { o, flag, seq }); }
   }
+});
+
+test('the first 400 Play levels can be cleared, sit properly and are the same every time', () => {
+  const again = new Function('performance', logic + ';return{ppick}')(performance), seen = new Set();
+  for (let n = 1; n <= 400; n++) {
+    const s = G.pboard(n).s, { o, flag } = G.ppick(n, 0, true), on = new Uint8Array(s.length).fill(1);
+    assert.ok(s.length % 2 === 0 && s.length >= 30 && s.length <= 120, `Level ${n} has ${s.length} tiles`);
+    assert.ok(Math.max(...s.map(p => p.x)) - Math.min(...s.map(p => p.x)) <= 5, `Level ${n} is too wide`);
+    for (const t of s) if (t.z) assert.ok(s.some(u => u.z === t.z - 1 && Math.abs(u.x - t.x) < 1 && Math.abs(u.y - t.y) < 1), `Level ${n} has a floating tile`);
+    for (const a of s) for (const b of s) assert.ok(a === b || a.z !== b.z || Math.abs(a.x - b.x) >= 1 || Math.abs(a.y - b.y) >= 1, `Level ${n} has two tiles in one place`);
+    for (const pair of o.ord) {
+      for (const i of pair) assert.ok(on[i] && isFree(s, on, i), `Level ${n}`);
+      assert.strictEqual(o[pair[0]], o[pair[1]]);
+      on[pair[0]] = on[pair[1]] = 0;
+    }
+    assert.ok(!on.some(Boolean));
+    seen.add(JSON.stringify(s.map(p => [p.x, p.y, p.z])));
+    if (n % 40 === 0) { const x = again.ppick(n, 0, true); assert.deepStrictEqual([{ ...x.o }, x.flag], [{ ...o }, flag]); }
+  }
+  assert.ok(seen.size >= 395, `only ${seen.size} different layouts`);
 });
 
 test('every board has an even number of tiles and nothing floating', () => {

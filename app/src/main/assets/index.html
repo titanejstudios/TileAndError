@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tile & Error</title>
-<meta name="claude:search" content="Tile & Error is a traditional mahjong solitaire game with no adverts, lives or coins. The player matches pairs of large tiles to clear stacked boards: a 60-board journey in five chapters, six classic boards and a daily board with a calendar. Its 120 journey boards add golden pairs, frozen, dark and locked tiles, and painted scrolls to uncover. It has family challenges, a big board of the week, an endless zen mode, a guided lesson, traditional or gentler rules, unlimited hints, expert mode, stats, and tile sets and tables. Also known as: mahjong solitaire, Shanghai, tile matching puzzle, like Vita Mahjong.">
+<meta name="claude:search" content="Tile & Error is a traditional mahjong solitaire game with no adverts, lives or coins. The player matches pairs of large tiles to clear stacked boards: a 60-board journey in five chapters, six classic boards a daily board with a calendar, and an endless road of new levels. Its 120 journey boards add golden pairs, frozen, dark and locked tiles, and painted scrolls to uncover. It has family challenges, a big board of the week, an endless zen mode, a guided lesson, traditional or gentler rules, unlimited hints, expert mode, stats, and tile sets and tables. Also known as: mahjong solitaire, Shanghai, tile matching puzzle, like Vita Mahjong.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /* Fonts are bundled so the game never needs the internet. All are SIL Open Font License (see fonts/README.txt) */
@@ -347,6 +347,43 @@ function jdeal(n,r,twist=true){
   let s=b.s,keys=[];if(c===2||c===4||c===3&&i%2){const f=forge(b.s,o,c===2&&i<6?2:4,r);keys=f.keys;f.locks.forEach(x=>flag[x]=2);s=chain(b.s,f.locks,keys)}
   if(c===1||c===4||c===3&&!(i%2)){const all=new Uint8Array(b.s.length).fill(1),can=b.s.map((_,x)=>x).filter(x=>!flag[x]&&!keys.includes(x)&&!free(s,all,x));mix(can,r).slice(0,Math.round(b.s.length*(c===1?.14+i*.008:.24))).forEach(x=>flag[x]=1)}
   return{o,flag,s}}
+/* ---- The Endless road: levels made as they are needed, from nothing but their number, so they are the same on every phone ---- */
+const ROW=[3,3,5,5,5,7,7,7,7,6,4,E,[-3,0,3],[-3,-1,1,3],[-3,-2,-1,1,2,3],[-3,-2,0,2,3],[-2,2],C],ETAB=['jade','river','autumn','mountain','dragon','summer','lantern','silk','winter','palace'];
+const wid=r=>xs(r).length,ecache={};
+/* How tough level n should be: climbs for fifty levels, then stays high, with an easier one now and then */
+const eaim=n=>{const r=rngOf('aim'+n);return Math.min(.86,.3+.5*Math.min(1,(n-1)/49))+(r()-.5)*.08-(n%6===0&&n%12?.22:0)};
+function eboard(n){
+  if(ecache[n])return ecache[n];const r=rngOf('road'+n),up=Math.min(1,(n-1)/49);let all;
+  for(let go=0;go<400;go++){
+    const want=Math.max(60,Math.min(144,Math.round((60+up*56+r()*24)/2)*2)),rows=6+(r()*3|0),half=Math.ceil(rows/2),top=[];
+    while(top.length<half){const v=ROW[r()*ROW.length|0],q=top.at(-1);if(q!=null&&(Math.abs(wid(v)-wid(q))>4||v===q&&r()<.4))continue;top.push(v)}
+    /* Two in three are the same top to bottom as well as left to right */
+    const low=r()<.67?top.slice(0,rows-half).reverse():Array.from({length:rows-half},()=>ROW[r()*ROW.length|0]),shape=[...top,...low],base=shape.reduce((t,v)=>t+wid(v),0);
+    if(base<24||base>50||base>want*.72||shape.filter(v=>wid(v)>4).length<rows/2)continue;
+    const mode='phhresdd'[r()*8|0],s=stack(shape,mode,want),h=Math.max(...s.map(p=>p.z));
+    /* No lopsided, flat, towering or odd-numbered boards */
+    if(s.length%2||Math.abs(s.length-want)>8||s.length<58||h<1||h>4||!s.every(p=>s.some(q=>q.x===-p.x&&q.y===p.y&&q.z===p.z)))continue;
+    if(s.filter(p=>p.z===h).length<2)continue;
+    all=s;break}
+  if(!all)all=stack(SH.drum,'d',60+2*Math.round(up*30));
+  const stage=(n-1)/12|0;return ecache[n]=prep({id:'e-'+n,name:'Endless '+n,n,c:{name:'Endless',table:ETAB[stage%ETAB.length]},s:all})}
+/* Which twists a level has: one at first, then two or three together */
+function etwists(n){const r=rngOf('twist'+n),stage=(n-1)/12|0,k=Math.min(3,1+(stage>0?r()*Math.min(2.4,1+stage*.4)|0:0)),bag=mix(['ice','wind',r()<.5?'dark':'lock','hid'],r);return bag.slice(0,k)}
+function edeal(n,k,twist){
+  const b=eboard(n),r=rngOf('road'+n+':'+k),tw=twist?etwists(n):[],has=t=>tw.includes(t),wind=has('wind'),o=dealFor(b,r,twist&&n%12===0,wind),flag={};let s=b.s,keys=[];
+  if(has('lock')||has('dark')){const dk=has('dark'),f=forge(s,o,dk?Math.round(s.length*.18):4,r,dk?'lamp':'key',dk);keys=f.keys;f.locks.forEach(x=>flag[x]=dk?4:2);s=chain(s,f.locks,keys)}
+  if(has('ice')){const f=mix(thawable(b.s,o,x=>flag[x]||keys.includes(x)),r).slice(0,5+(r()*4|0));f.forEach(x=>flag[x]=3);s=freeze(s,f)}
+  if(has('hid')){const on=new Uint8Array(s.length).fill(1),can=s.map((_,x)=>x).filter(x=>!flag[x]&&!keys.includes(x)&&!free(s,on,x));mix(can,r).slice(0,Math.round(s.length*.2)).forEach(x=>flag[x]=1)}
+  return{o,flag,s,wind}}
+/* How often careless play gets stuck on a deal, from 0 to 1. This is how the deals that suit a level are chosen */
+function careless(S,G,times,r){
+  const N=S.length,ids={},g=G.map(x=>ids[x]??=Object.keys(ids).length),K=Object.keys(ids).length,on=new Uint8Array(N),c=new Uint8Array(K),bk=Array.from({length:K},()=>[]);let lost=0;
+  for(let t=0;t<times;t++){on.fill(1);let left=N;while(left){c.fill(0);let tot=0;for(let i=0;i<N;i++)if(on[i]&&free(S,on,i)){const k=g[i];tot+=c[k];bk[k][c[k]++]=i}
+      if(!tot)break;let w=r()*tot|0,k=0;for(;;k++){const p=c[k]*(c[k]-1)/2;if(w<p)break;w-=p}let x=0,y=1;while(w--)if(++y>=c[k]){x++;y=x+1}on[bk[k][x]]=on[bk[k][y]]=0;left-=2}if(left)lost++}
+  return lost/times}
+/* The deal used: the best fit of twenty. Asking for another looks at the next twenty */
+function epick(n,turn,twist){let best,off=9;const aim=eaim(n);for(let i=1;i<=20&&off>.04;i++){const k=turn*20+i,d=edeal(n,k,twist),t=careless(d.s,d.s.map((_,x)=>mk(d.o[x])),30,rngOf('try'+n+':'+k)),e=Math.abs(t-aim);if(e<off){off=e;best=d}}return best}
+
 /* Journey deals were picked by playing thousands of them carelessly and measuring how often each one got stuck:
    six deals per board, chosen so that chapters climb steadily. Numbers are seeds for dealFor */
 const SEEDS='344,103,134,232,319,358;189,284,174,294,364,99;35,250,300,355,44,180;189,87,64,304,26,301;181,65,149,177,217,128;40,258,151,22,277,175;45,206,282,396,26,116;374,304,320,249,217,302;86,320,219,334,374,397;278,370,30,198,324,169;62,146,97,40,382,149;71,326,116,28,72,143;307,81,166,399,389,200;318,377,254,86,206,294;262,117,42,38,349,329;149,396,135,398,341,96;206,397,276,180,270,377;166,99,391,362,121,204;16,338,96,322,269,194;40,44,346,247,231,92;63,197,163,7,210,213;158,363,242,188,132,126;69,244,258,328,159,348;294,54,21,251,98,243;242,264,132,221,93,82;103,141,160,255,297,54;208,54,90,176,10,158;241,337,164,291,391,360;225,201,210,21,54,393;284,241,227,272,12,115;260,222,168,385,52,246;127,305,142,391,193,77;325,345,377,212,287,18;361,390,94,179,254,345;284,240,154,27,198,372;333,111,254,55,382,8;272,276,265,234,8,367;6,225,87,83,162,4;29,57,284,213,178,298;121,305,7,340,102,141;48,92,272,217,282,128;186,48,295,279,112,326;180,317,179,275,336,94;385,52,132,10,373,63;200,225,155,229,232,243;41,311,304,345,26,261;352,321,129,150,69,219;341,359,5,82,46,15;322,23,234,5,71,64;138,46,292,298,247,112;237,353,8,115,247,282;365,59,56,307,351,321;263,136,120,347,391,273;99,146,375,79,290,53;138,69,284,52,280,88;79,103,196,329,109,356;75,277,251,252,24,321;60,109,219,38,248,376;224,298,132,271,280,305;324,57,79,239,377,73;338,348,200,39,234,80;207,69,296,257,345,102;212,340,28,165,385,377;144,101,356,227,66,228;368,217,80,59,89,94;383,359,276,382,211,284;356,184,289,268,168,236;56,376,53,371,116,339;27,379,69,243,334,65;235,180,254,65,169,392;208,193,42,186,120,310;51,258,274,87,112,348;152,18,174,76,375,343;43,210,126,369,228,375;344,146,206,240,201,38;9,247,96,29,35,183;287,56,356,123,133,143;121,144,24,338,358,117;371,10,241,184,159,250;151,71,256,7,227,202;375,213,322,236,185,197;54,358,279,266,215,235;394,196,377,206,285,6;138,162,356,216,95,105;278,165,268,188,101,383;361,263,354,41,359,151;207,111,355,66,176,14;41,46,13,397,36,186;148,273,269,198,153,311;301,219,142,205,77,308;106,357,283,95,228,325;380,255,58,134,104,74;287,311,51,97,198,35;172,194,335,285,82,125;297,334,377,386,308,244;284,11,51,218,197,318;313,229,65,278,342,383;194,304,160,231,100,131;390,222,18,79,165,179;346,113,274,356,136,315;366,287,302,122,200,59;363,19,281,91,359,275;109,116,182,279,176,27;26,179,371,154,313,326;141,277,122,190,173,111;173,30,14,267,7,270;273,182,4,202,300,220;120,67,94,7,371,34;25,105,240,41,50,274;344,75,305,140,180,47;391,63,290,256,283,333;90,253,22,249,357,17;342,157,37,64,352,369;217,19,32,287,201,317;325,372,145,373,106,361;32,211,29,147,299,322;271,100,138,226,267,373;92,329,390,289,174,198;53,289,72,97,385,183;231,330,212,104,144,79'.split(';').map(v=>v.split(','));
@@ -362,13 +399,15 @@ const WEEK1='2026-12-28',WSEED=[8,5,25,17,2,57,23,57,30,48,56,1,37,7,21,34,32,41
 let g,B,els=[],sel=-1,hintT,toastT,busy=0;
 let opt,rec;
 function loadPerson(){
-opt=Object.assign({snd:true,dim:true,warn:true,big:false,expert:false,music:false,buzz:true,twist:true,name:'',table:'auto',tiles:'ivory',set:'classic',hand:'right',rules:'traditional'},store.get('opt'));rec=Object.assign({best:{},wins:0,streak:0,last:'',top:0,clean:0,expert:0,pairs:0,j:{},days:{},weeks:{},dv:{},zen:0,gold:{},golds:0,run:0,met:{},cs:{},s:{},jl:0},store.get('rec'));
+opt=Object.assign({snd:true,dim:true,warn:true,big:false,expert:false,music:false,buzz:true,twist:true,name:'',table:'auto',tiles:'ivory',set:'classic',hand:'right',rules:'traditional'},store.get('opt'));rec=Object.assign({best:{},wins:0,streak:0,last:'',top:0,clean:0,expert:0,pairs:0,j:{},days:{},weeks:{},dv:{},zen:0,gold:{},golds:0,run:0,met:{},cs:{},s:{},jl:0,e:0,es:{}},store.get('rec'));
 if(rec.last)rec.days[rec.last]=1;rec.top=Math.max(rec.top,rec.streak);
 /* Seals: 1 cleared, 2 no hints or shuffles, 4 inside the target time. Levels cleared before seals existed get theirs */
 for(const n in rec.j)rec.s[n]=(rec.s[n]||0)|1|(rec.j[n]>1?2:0)|(rec.best['j-'+n]<=target(+n)?4:0)}
-const target=n=>Math.round(jboard(n).s.length*.28)*10,SEALN=[[1,'清','Cleared'],[2,'明','No help']],sealsHtml=n=>[...SEALN,[4,'快','Under '+time(target(n))]].map(([b,c,l])=>`<div class="${(rec.s[n]||0)&b?'on':''}"><i>${c}</i>${l}</div>`).join(''),dots=n=>`<span class="dots" role="img" aria-label="${[1,2,4].filter(b=>(rec.s[n]||0)&b).length} of 3 seals">${[1,2,4].map(b=>`<i class="${(rec.s[n]||0)&b?'on':''}"></i>`).join('')}</span>`;
+const goal=b=>Math.round(b.s.length*.28)*10,target=n=>goal(jboard(n)),SEALN=[[1,'清','Cleared'],[2,'明','No help']],sealsHtml=(v=0,b)=>[...SEALN,[4,'快','Under '+time(goal(b))]].map(([k,c,l])=>`<div class="${v&k?'on':''}"><i>${c}</i>${l}</div>`).join(''),dots=(v=0)=>`<span class="dots" role="img" aria-label="${[1,2,4].filter(b=>v&b).length} of 3 seals">${[1,2,4].map(b=>`<i class="${v&b?'on':''}"></i>`).join('')}</span>`,
+/* The Endless road opens once either journey is finished */
+road=()=>rec.e>0||nextOf(0)>60||nextOf(1)>JN;
 loadPerson();
-const isD=id=>id.startsWith('d-'),isW=id=>/^w-\d{4}-\d\d-\d\d$/.test(id),isZ=id=>/^z-\d+$/.test(id),isL=id=>id==='lesson',isC=id=>/^c-\d+-[0-9a-z]+$/.test(id),isJ=id=>/^j-\d+$/.test(id),part=n=>(n-1)/60|0,nextOf=p=>{let n=p*60+1;while(n<=p*60+60&&rec.j[n])n++;return n},second=()=>nextOf(0)>12,isOpen=n=>!!rec.j[n]||n===nextOf(part(n))&&(n<61||second()),
+const isD=id=>id.startsWith('d-'),isW=id=>/^w-\d{4}-\d\d-\d\d$/.test(id),isZ=id=>/^z-\d+$/.test(id),isL=id=>id==='lesson',isE=id=>/^e-[1-9]\d{0,5}$/.test(id),isC=id=>/^c-\d+-[0-9a-z]+$/.test(id),isJ=id=>/^j-\d+$/.test(id),part=n=>(n-1)/60|0,nextOf=p=>{let n=p*60+1;while(n<=p*60+60&&rec.j[n])n++;return n},second=()=>nextOf(0)>12,isOpen=n=>!!rec.j[n]||n===nextOf(part(n))&&(n<61||second()),
  /* The level to carry on with: the journey played last, or the other one once that is finished */
  jnow=()=>{const p=rec.jl>60&&second()?1:0,a=nextOf(p),b=nextOf(1-p);return a<=p*60+60?a:b<=(1-p)*60+60&&(p||second())?b:JN+1};
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
@@ -380,7 +419,7 @@ const zboard=n=>n>=1&&n<61?jboard(n):n<67?BOARDS[n-61]:n<127?jboard(n-6):undefin
 const DAILY2='2026-12-27',dayNo=d=>Math.round(new Date(d+'T00:00Z')/864e5);
 function dailyPick(d){const t=dayNo(d)-dayNo('2026-12-21'),w=(t%7+7)%7,k=Math.floor(t/7),B=DAYS[w],n=B[k*(B.length%3?3:7)%B.length];return{n,seed:DSEED[n][Math.floor(k/B.length)%8]}}
 const dailyBoard=d=>d<DAILY2?BOARDS[rngOf('board'+d)()*BOARDS.length|0]:zboard(dailyPick(d).n);
-const boardOf=id=>isL(id)?LES:isW(id)?wboard(id.slice(2)):isZ(id)||isC(id)?zboard(+id.split('-')[1]):isD(id)?dailyBoard(id.slice(2)):isJ(id)?(+id.slice(2)>0&&+id.slice(2)<=JN?jboard(+id.slice(2)):undefined):BOARDS.find(b=>b.id===id);
+const boardOf=id=>isL(id)?LES:isE(id)?eboard(+id.slice(2)):isW(id)?wboard(id.slice(2)):isZ(id)||isC(id)?zboard(+id.split('-')[1]):isD(id)?dailyBoard(id.slice(2)):isJ(id)?(+id.slice(2)>0&&+id.slice(2)<=JN?jboard(+id.slice(2)):undefined):BOARDS.find(b=>b.id===id);
 const on=()=>{const a=new Uint8Array(B.s.length);g.t.forEach(t=>{if(!t[2])a[t[0]]=1});return a};
 /* GS is the board with this game's locks applied */
 let GS,solve;function rules(){
@@ -402,9 +441,13 @@ function make(id){
   const d=id.slice(2);if(isD(id)&&d>=DAILY2){const p=dailyPick(d);r=rngOf('d'+p.n+':'+p.seed)}
   const wk=isW(id)?(dayNo(d)-dayNo(WEEK1))/7:-1;if(wk>=0&&WSEED[wk])r=rngOf('w-'+d+':'+WSEED[wk]);
   if(CSEED[id]){const c=CSEED[id].split(','),k=rec.cs[id];let n;do n=Math.random()*c.length|0;while(n===k);rec.cs[id]=n;store.set('rec',rec);r=rngOf('c'+id+':'+c[n])}
-  o??=dealFor(b,r);return{id,...(gold?.k?{gold}:{}),boss:isJ(id)&&opt.twist&&b.n%12===0?1:0,wind,r:opt.rules,gl:[],t:b.s.map((_,i)=>[i,o[i],0,flag[i]||0]),h:[],sec:0,hints:0,shuf:0,done:0,x:opt.expert?1:0}}
+  if(isE(id)){const n=b.n,k=rec.dv[id]||0;rec.dv={...Object.fromEntries(Object.entries(rec.dv).filter(([x])=>!x.startsWith('e-'))),[id]:k+1};store.set('rec',rec);
+    const d=epick(n,k,opt.twist);o=d.o;flag=d.flag;wind=d.wind&&opt.twist?1:0;
+    if(opt.twist){const all=new Uint8Array(b.s.length).fill(1),c={};b.s.forEach((_,i)=>{const f=mk(o[i]);c[f]??=0;if(free(d.s,all,i))c[f]++});gold={k:pick(Object.keys(c).filter(f=>f!=='key'&&f!=='lamp'&&c[f]<2)),st:0}}}
+  o??=dealFor(b,r);return{id,...(gold?.k?{gold}:{}),boss:(isJ(id)||isE(id))&&opt.twist&&b.n%12===0?1:0,wind,r:opt.rules,gl:[],t:b.s.map((_,i)=>[i,o[i],0,flag[i]||0]),h:[],sec:0,hints:0,shuf:0,done:0,x:opt.expert?1:0}}
 function open(id,fresh,data){
-  $('tip').hidden=true;if(isJ(id)&&rec.jl!==+id.slice(2)){rec.jl=+id.slice(2);store.set('rec',rec)}const old=data||store.get('g:'+id);
+  $('tip').hidden=true;if(isE(id))try{Object.keys(localStorage).filter(k=>k.startsWith('tae:'+pre()+'g:e-')&&k!=='tae:'+pre()+'g:'+id).forEach(k=>localStorage.removeItem(k))}catch{}
+  if(isJ(id)&&rec.jl!==+id.slice(2)){rec.jl=+id.slice(2);store.set('rec',rec)}const old=data||store.get('g:'+id);
   if(valid(old,id)){old.t.forEach(t=>t[1]=conv(t[1]));old.h.forEach(m=>{if(m.length===1)m[0].forEach(v=>v[1]=conv(v[1]))})}
   g=!fresh&&valid(old,id)&&!old.done?old:make(id);B=boardOf(id);sel=-1;run=0;rules();zoom(1);look();build();if(isW(id)&&$('table').clientWidth<700)zoom(1.7,$('table').clientWidth/2,$('table').clientHeight/2);save();think();meet();if(app)setTimeout(()=>offer(),600);if(!g.done&&live().length&&!pairsNow().length)setTimeout(()=>{if(g.id===id&&!$('end').open&&!pairsNow().length&&live().length)stuck()},700)}
 
@@ -415,7 +458,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);
 function look(){
   const d=document.body.dataset,c=$('board').classList,np=opt.set==='painted',nl=opt.set==='plain';
   if(np!==paint||nl!==plain){paint=np;plain=nl;PICS=makePics();if(els.length&&els.length===g.t.length)paintAll()}
-  d.table=opt.table!=='auto'?opt.table:(isJ(g.id)||isZ(g.id))&&B.c?B.c.table:'jade';d.set=opt.set;d.hand=opt.hand;tint();
+  d.table=opt.table!=='auto'?opt.table:(isJ(g.id)||isZ(g.id)||isE(g.id))&&B.c?B.c.table:'jade';d.set=opt.set;d.hand=opt.hand;tint();
   c.toggle('black',opt.tiles==='black');c.toggle('ivory',opt.tiles!=='black');c.toggle('big',opt.big);
   $('hint').hidden=opt.expert||isL(g.id);$('shuffle').hidden=opt.expert||isL(g.id)||strict();$('undo').hidden=isL(g.id)||strict()}
 function build(){
@@ -463,7 +506,7 @@ const thud=()=>{buzz('no');clack(.7,.34)},rattle=(n=16,len=.75)=>{for(let i=0;i<
 function snd(notes,v=.3,gap=.1){if(!opt.snd)return;try{ctx();notes.forEach((f,i)=>pluck(f,ac.currentTime+.01+i*gap,v))}catch{}}
 /* Match runs: each quick match climbs a five-note scale */
 const RUN=[392,440,494,587,659,784,880,988,1175,1319];let run=0,runAt=0,runTop=0;
-const lively=()=>isJ(g.id)||isD(g.id)||isW(g.id)||isC(g.id);
+const lively=()=>isJ(g.id)||isE(g.id)||isD(g.id)||isW(g.id)||isC(g.id);
 function runUp(a,b){if(!lively())return;const t=performance.now();run=t-runAt<6000?run+1:1;runAt=t;runTop=Math.max(runTop,run);g.run=Math.max(g.run||0,run);
   if(run>1){const i=Math.min(run-1,RUN.length-1);setTimeout(()=>snd(run>4?[RUN[i],RUN[Math.max(0,i-2)]]:[RUN[i]],.3,.03),200)}
   if(run>2){const e=document.createElement('b'),A=els[a],Z=els[b];e.className='runs';e.textContent='Run of '+run;e.style.cssText=`--r:${Math.min(run,12)};left:${Math.max(A.offsetWidth,Math.min($('board').offsetWidth||1e4,(A.offsetLeft+Z.offsetLeft)/2+A.offsetWidth/2))}px;top:${(A.offsetTop+Z.offsetTop)/2}px`;$('board').append(e);setTimeout(()=>e.remove(),1000)}}
@@ -504,7 +547,7 @@ function breath(m){
   if(more.length)toast(more.length>1?'The dragon clears two more pairs.':'The dragon clears another pair.')}
 /* The golden pair: two matching tiles glow the first time both are free, for three moves */
 function goldTick(m){const G=g.gold;if(!G||G.st>1)return;
-  if(G.st===1){const n=G.p.filter(i=>m.includes(i)).length;if(n===2){G.st=2;snd([784,988,1175,1568],.3,.07);toast('Golden pair! A new detail for your scroll.',3000)}else if(n||--G.n<=0){G.st=3;toast('The golden pair has faded.')}return}
+  if(G.st===1){const n=G.p.filter(i=>m.includes(i)).length;if(n===2){G.st=2;snd([784,988,1175,1568],.3,.07);toast(isE(g.id)?'Golden pair!':'Golden pair! A new detail for your scroll.',3000)}else if(n||--G.n<=0){G.st=3;toast('The golden pair has faded.')}return}
   if(g.h.length<2)return;const a=on(),f=live().filter(i=>mk(g.t[i][1])===G.k&&free(GS,a,g.t[i][0]));if(f.length>1){G.st=1;G.n=3;G.p=f.slice(0,2);snd([1175,1568],.18,.09);toast('A golden pair. Match it within three moves.',2600)}}
 /* The pair flies together, clinks and lifts off the table with a few sparks */
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -593,7 +636,8 @@ const time=s=>s<60?s+(s===1?' second':' seconds'):(s/60|0)+' min '+String(s%60).
 const copyText=t=>app?(app.copy(t),Promise.resolve()):navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject();
 /* ---- Updates (the GitHub version only; Google Play updates its own). The app checks each time it opens and calls appUpdate ----
    Each release: add its version and a few short lines here, for the note shown once after updating */
-const NEWS={'1.2.0':['Traditional rules: no undo and no shuffles. Run out of pairs and the level is over.','Prefer it gentler? Choose Classic or Relaxed under Rules in Settings. Each player can choose their own.','A board you have already started keeps the old rules until its next deal.'],
+const NEWS={'1.3.0':['The Endless road: new levels for as long as you like. It opens when you finish either journey.','Everyone gets the same endless levels, so you can compare how far you have got.'],
+ '1.2.0':['Traditional rules: no undo and no shuffles. Run out of pairs and the level is over.','Prefer it gentler? Choose Classic or Relaxed under Rules in Settings. Each player can choose their own.','A board you have already started keeps the old rules until its next deal.'],
  '1.1.1':['Checks for updates every time you open the game.','Tidier board pictures in the menu.'],
  '1.1.0':['60 new levels in five new chapters. They open once you finish Spring.','New twists: frozen tiles, lanterns in the dark and gusts of wind.','Three seals to earn on every level. Look for them on the journey map.','Players: separate progress for each person on the phone.'],
  '1.0.0':['The first Android version, with 60 journey boards, daily and weekly boards, and family challenges.','Daily boards get harder through the week and use all 66 layouts.','Flowers and seasons are easier to spot.']};
@@ -618,23 +662,25 @@ function show(pic,h,t,s,btns){$('epic').innerHTML=pic[0]==='<'?pic:face(pic).htm
 function win(){
   if(isZ(g.id)){g.done=1;bar();save();const was=g;snd([392,494,587]);return void setTimeout(()=>{if(g===was)nextZen()},1100)}
   buzz('big');g.done=1;bar();const daily=isD(g.id),j=isJ(g.id)&&B.n,d=g.id.slice(2),k=B.id,old=rec.best[k],isBest=!old||g.sec<old,clean=!g.hints&&!g.shuf;
-  if(isBest&&!isC(g.id)&&(j||!k.startsWith('j-')))rec.best[k]=g.sec;const had0=j?rec.s[j]||0:0;if(j)rec.s[j]=had0|1|(clean?2:0)|(g.sec<=target(j)?4:0);rec.run=Math.max(rec.run,g.run||0);const gold=g.gold?.st===2,first=j&&!rec.j[j],end=j&&j%12===0;if(gold)rec.golds++;rec.wins++;rec.pairs+=B.s.length/2;if(clean)rec.clean++;if(g.x)rec.expert++;
+  const en=isE(g.id)&&B.n,game0=B;if(isBest&&!isC(g.id)&&!en&&(j||!k.startsWith('j-')))rec.best[k]=g.sec;const had0=j?rec.s[j]||0:0;if(j)rec.s[j]=had0|1|(clean?2:0)|(g.sec<=target(j)?4:0);rec.run=Math.max(rec.run,g.run||0);const gold=g.gold?.st===2,first=j&&!rec.j[j],end=(j||en)&&(j||en)%12===0;if(gold)rec.golds++;rec.wins++;rec.pairs+=B.s.length/2;if(clean)rec.clean++;if(g.x)rec.expert++;
   let extra='';
   if(daily){if(d===day()&&rec.last!==d){rec.streak=rec.last===day(-1)?rec.streak+1:1;rec.last=d;rec.top=Math.max(rec.top,rec.streak)}
     const had=sealed(d.slice(0,7));rec.days[d]=1;extra=!had&&sealed(d.slice(0,7))?' You have earned the seal for '+monthName(d.slice(0,7))+'.':d===day()?' Daily streak: '+many(rec.streak,'day')+'.':''}
   if(j){rec.j[j]=Math.max(rec.j[j]||0,clean?2:1);if(gold){extra=rec.gold[j]?' You matched the golden pair.':' The golden pair adds a detail to the scroll.';rec.gold[j]=1}if(end)extra+=' '+B.c.name+' complete.'+(jnow()>JN?' You have cleared all 120 levels.':j%60===0?'':' Next chapter: '+CH[j/12].name+'.')+(j===12&&first?' The Mountain chapter is open too.':'')}
   if(isW(g.id))rec.weeks[d]=1;
+  if(en){rec.es[en]=(rec.es[en]||0)|1|(clean?2:0)|(g.sec<=goal(B)?4:0);rec.e=Math.max(rec.e,en);if(gold)extra=' You matched the golden pair.'}
+  if(j&&first&&road()&&(j===60||j===JN))extra+=' The Endless road is open.';
   store.set('rec',rec);save();
   const next=BOARDS[(BOARDS.indexOf(B)+1)%BOARDS.length],game=g;
   if(isC(g.id)){const sc=score(g),r=duel(),code=ccode(g.id,sc),who=r&&(r.name||'the other player'),tl=!r?'Your time is set':sc<r.sec?'You win':sc===r.sec?'A dead heat':'Not this time';
     return void setTimeout(()=>{if(g!==game)return;snd([523,659,784,1047]);show(pick(HON),tl,`Your time: ${time(sc)}${g.hints||g.shuf?', including penalties for hints and shuffles':''}.`+(r?` ${r.name||'Time to beat'}: ${time(r.sec)}.`:''),'Send this code so someone can play the same deal: '+code,[...(app?[['Share code',()=>app.share('Can you beat '+time(sc)+' at Tile & Error? Challenge code: '+code)]]:[]),['Copy code',b=>copyText(code).then(()=>b.textContent='Copied',()=>b.textContent='Copy it by hand')],['Try again',()=>open(game.id,1)],['Menu',()=>menu()]])},finale())}
   setTimeout(()=>{if(g!==game)return;snd([523,659,784,1047]);show(j&&opt.twist?scroll((j-1)/12|0,first?j:0):pick(HON),pick(['Board cleared','Beautifully done','Well played']),
     `${B.s.length} tiles matched.${extra}`,
-    `${time(g.sec)}${isBest&&old?', a new best':''}. ${clean?'No hints or shuffles':many(g.hints,'hint')+', '+many(g.shuf,'shuffle')}.`,
-    isW(game.id)?[['Menu',()=>menu()],['Play again',()=>open(game.id,1)]]:daily?[['Open the calendar',()=>menu('calendar')],['Menu',()=>menu()]]:j?[jnow()<=JN?['Next: '+jboard(j%60&&isOpen(j+1)?j+1:jnow()).name,(q=>()=>open('j-'+q))(j%60&&isOpen(j+1)?j+1:jnow())]:['See the journey',()=>menu('journey')],['Play again',()=>open(game.id,1)],...(end?[['See the scroll',()=>menu('scrolls')]]:[])]:[['Next: '+next.name,()=>open(next.id)],['Play again',()=>open(game.id,1)]]);if(j)$('seals').innerHTML=sealsHtml(j)},finale(end))}
+    `${time(g.sec)}${isBest&&old&&!en?', a new best':''}. ${clean?'No hints or shuffles':many(g.hints,'hint')+', '+many(g.shuf,'shuffle')}.`,
+    en?[['Next: Endless '+(en+1),()=>open('e-'+(en+1))],['Play again',()=>open(game.id,1)],['Menu',()=>menu()]]:isW(game.id)?[['Menu',()=>menu()],['Play again',()=>open(game.id,1)]]:daily?[['Open the calendar',()=>menu('calendar')],['Menu',()=>menu()]]:j?[jnow()<=JN?['Next: '+jboard(j%60&&isOpen(j+1)?j+1:jnow()).name,(q=>()=>open('j-'+q))(j%60&&isOpen(j+1)?j+1:jnow())]:['See the journey',()=>menu('journey')],['Play again',()=>open(game.id,1)],...(end?[['See the scroll',()=>menu('scrolls')]]:[])]:[['Next: '+next.name,()=>open(next.id)],['Play again',()=>open(game.id,1)]]);if(j)$('seals').innerHTML=sealsHtml(rec.s[j],game0);if(en)$('seals').innerHTML=sealsHtml(rec.es[en],game0)},finale(end))}
 function stuck(){
   bar();const n=live().length,over=strict(),fresh=isD(g.id)||isW(g.id)?[]:[['New deal',()=>open(g.id,1)]];snd(over?[330,294,220,165]:[300,220],.3,over?.2:.1);
-  if(over)return show('white',isJ(g.id)?'Level over':'Game over','No free pairs left, with '+n+' tiles to go.','This deal can be cleared, so it is worth another try.',[['Try again',again],...fresh,['Menu',()=>menu()]]);
+  if(over)return show('white',isJ(g.id)||isE(g.id)?'Level over':'Game over','No free pairs left, with '+n+' tiles to go.','This deal can be cleared, so it is worth another try.',[['Try again',again],...fresh,['Menu',()=>menu()]]);
   const k=spare();show('white','No pairs left','There are no free matching tiles.',k===Infinity?'A shuffle always leaves a board you can clear.':k?'A shuffle always leaves a board you can clear. You have '+many(k,'shuffle')+' left.':opt.expert?'Expert mode has no shuffles, but you can still undo.':'You have used all your shuffles, but you can still undo.',[...(k?[['Shuffle',shuffle]]:[]),['Undo',undo],['Start again',again]])}
 
 /* ---- The dragon: a chain of scales with a head, drawn from a list of points running head to tail ---- */
@@ -701,21 +747,26 @@ const dt=(y,m,d)=>[y,m,d].map(n=>String(n).padStart(2,'0')).join('-'),FIRST='202
 const monthName=m=>new Date(m+'-15T12:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}),daysIn=m=>new Date(+m.slice(0,4),+m.slice(5),0).getDate();
 const sealed=m=>Array.from({length:daysIn(m)},(_,i)=>rec.days[dt(m.slice(0,4),m.slice(5),i+1)]).every(Boolean),shift=(m,o)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+o,1);return dt(d.getFullYear(),d.getMonth()+1,1).slice(0,7)};
 const mid=id=>{const s=store.get('g:'+id);return s&&!s.done&&s.h?.length>0};
-let at='home',month=day().slice(0,7),chap=0;
+let page=0,at='home',month=day().slice(0,7),chap=0;
 const VIEWS={
  home:['Menu',()=>{const t=day(),n=jnow(),run=rec.last===t||rec.last===day(-1)?rec.streak:0,jd=Object.keys(rec.j).length;
   return`${app&&upd?`<button class="card" data-do="update" style="background:#8a5d00">${face('key').html}<span><b>Update ready</b>Version ${esc(upd.version)}. Tap to see what’s new</span></button>`:''}${people.length>1?`<button class="btn" data-go="people">Playing as ${h(nameOf(who))}. Change</button>`:''}<button class="card j" data-open="j-${Math.min(n,JN)}">${face('green').html}<span><b>${n>JN?'Journey complete':jd?'Continue the journey':'Start the journey'}</b>${n>JN?'Play the last board again':'Level '+((n-1)%60+1)+': '+jboard(n).name+(jd?'<br>'+jd+' of '+JN+' cleared':'')}</span></button>
+  ${road()?`<button class="card" data-open="e-${rec.e+1}" style="background:#4a2f7a">${face('bam1').html}<span><b>Endless road</b>${mid('e-'+(rec.e+1))?'Carry on with level':'Level'} ${rec.e+1}</span></button>`:''}
   <button class="card" data-open="d-${t}">${face('plum').html}<span><b>Daily board</b>${rec.days[t]?'Done for today. Play it again?':(mid('d-'+t)?'Carry on with ':'Today: ')+dailyBoard(t).name}${run?'<br>Streak: '+many(run,'day'):''}</span></button>
   <div class="grid"><button data-open="w-${weekOf()}">${mini(wboard(weekOf()))}<b>Board of the week</b>${wboard(weekOf()).name}, ${wboard(weekOf()).s.length} tiles. ${mid('w-'+weekOf())?'In progress':rec.weeks[weekOf()]?'Cleared':'New every Monday'}</button><button data-do="zen">${mini(jboard(25))}<span><b>Zen</b>Board after board. No scores, times or records</span></button></div>
-  <div class="tabs"><button data-do="lesson">How to play</button><button data-go="journey">Journey map</button><button data-go="scrolls">Scrolls</button><button data-go="challenge">Challenge</button><button data-go="calendar">Calendar</button><button data-go="stats">Stats</button><button data-go="guide">Tile guide</button><button data-go="backup">Backup</button>${people.length>1?'':'<button data-go="people">Players</button>'}<button data-go="settings">Settings</button></div>
+  <div class="tabs"><button data-do="lesson">How to play</button><button data-go="journey">Journey map</button><button data-go="scrolls">Scrolls</button>${road()?'<button data-go="road">Endless map</button>':''}<button data-go="challenge">Challenge</button><button data-go="calendar">Calendar</button><button data-go="stats">Stats</button><button data-go="guide">Tile guide</button><button data-go="backup">Backup</button>${people.length>1?'':'<button data-go="people">Players</button>'}<button data-go="settings">Settings</button></div>
   <div class="row" ${isL(g.id)?'hidden style="display:none"':''}><button class="btn" data-do="again">Restart this deal</button>${isD(g.id)||isW(g.id)||isZ(g.id)||isC(g.id)?'':'<button class="btn" data-do="fresh">New deal</button>'}</div>
   <h3>Classic boards</h3><div class="grid">${BOARDS.map(b=>`<button data-open="${b.id}" data-b="${b.id}" aria-current="${g.id===b.id}">${mini(b)}<span><b>${b.name}</b>${b.s.length} tiles. ${mid(b.id)?'In progress':rec.best[b.id]?'Best: '+time(rec.best[b.id]):b.note}</span></button>`).join('')}</div>
   <p class="soft">Tap two matching tiles to remove them. A tile is free if nothing sits on top of it and its left or right side is open. Any flower matches any flower, and any season matches any season. Run out of free pairs and the level is over, but every deal can be cleared. Pinch to zoom in, then drag to move around.</p><p class="soft">A Titan EJ Studios game</p>`}],
  journey:['Journey',()=>{const c=CH[chap],total=Object.values(rec.s).reduce((a,v)=>a+(v&1)+(v>>1&1)+(v>>2&1),0);return`<div class="tabs">${CH.map((x,i)=>`<button data-chap="${i}" aria-pressed="${i===chap}">${x.name}</button>`).join('')}</div>
   <p>${c.lv.filter((_,i)=>rec.j[chap*12+i+1]).length} of 12 cleared. ${chap>4&&!second()?'This journey opens when you finish Spring.':'Clearing a level opens the next.'} You have ${total} of ${JN*3} seals.</p>
   ${opt.twist?'<p class="soft">In this chapter: '+['golden pairs','golden pairs and face-down tiles','golden pairs and locked tiles','golden pairs, with face-down and locked tiles by turns','golden pairs, face-down tiles and locked tiles','golden pairs and frozen tiles','golden pairs and gusts of wind','golden pairs and lanterns in the dark','golden pairs, with ice, wind and lanterns by turns','golden pairs, ice, wind and lanterns together'][chap]+'. The last level is a dragon board.</p>':''}
-  <div class="grid" data-table="${c.table}">${c.lv.map((v,i)=>{const k=chap*12+i+1,b=jboard(k),op=isOpen(k);return`<button data-open="j-${k}" ${op?'':'disabled'} aria-current="${op&&!rec.j[k]}">${mini(b)}<span><b>${i+1}. ${h(v.name)}</b>${opt.twist&&i===11?'Dragon board, ':''}${b.s.length} tiles<br>${!op?'Locked':mid('j-'+k)?'In progress':rec.j[k]?dots(k):'Ready. Target '+time(target(k))}</span></button>`}).join('')}</div>
-  <p class="soft">Each level has three seals: one for clearing it, one for using no hints or shuffles, and one for beating its target time. You can earn them on different goes.</p>`}],
+  <div class="grid" data-table="${c.table}">${c.lv.map((v,i)=>{const k=chap*12+i+1,b=jboard(k),op=isOpen(k);return`<button data-open="j-${k}" ${op?'':'disabled'} aria-current="${op&&!rec.j[k]}">${mini(b)}<span><b>${i+1}. ${h(v.name)}</b>${opt.twist&&i===11?'Dragon board, ':''}${b.s.length} tiles<br>${!op?'Locked':mid('j-'+k)?'In progress':rec.j[k]?dots(rec.s[k]):'Ready. Target '+time(target(k))}</span></button>`}).join('')}</div>
+  <p class="soft">Each level has three seals: one for clearing it, one for using no hints or shuffles, and one for beating its target time. You can earn them on different goes. ${road()?'':'Finish either journey to open the Endless road, which never runs out of levels.'}</p>`}],
+ road:['Endless road',()=>{const last=(rec.e/12|0),pg=Math.max(0,Math.min(last,page)),total=Object.values(rec.es).reduce((a,v)=>a+(v&1)+(v>>1&1)+(v>>2&1),0);return`<p>Level after level, for as long as you like. Everyone gets the same ones, so compare how far you have got. ${rec.e?`You have cleared ${rec.e}, with ${total} seals.`:''}</p>
+  <div class="top"><button class="btn" data-page="${pg-1}" ${pg?'':'disabled style="opacity:.35"'}>Earlier</button><h3>${pg*12+1} to ${pg*12+12}</h3><button class="btn" data-page="${pg+1}" ${pg<last?'':'disabled style="opacity:.35"'}>Later</button></div>
+  <div class="grid" data-table="${ETAB[pg%ETAB.length]}">${Array.from({length:12},(_,i)=>pg*12+i+1).filter(n=>n<=rec.e+1).map(n=>{const b=eboard(n);return`<button data-open="e-${n}" aria-current="${n>rec.e}">${mini(b)}<span><b>Endless ${n}</b>${n%12?'':'Dragon board, '}${b.s.length} tiles<br>${mid('e-'+n)?'In progress':n<=rec.e?dots(rec.es[n]):'Ready. Target '+time(goal(b))}</span></button>`}).join('')}</div>
+  <p class="soft">It gets harder for the first fifty levels or so, then stays tough, with an easier one now and then. Every twelfth is a dragon board.</p>`}],
  people:['Players',()=>`<p>Everyone has their own progress, streaks and settings.</p>${people.map(p=>`<div class="row" style="align-items:center;flex-wrap:nowrap"><button class="btn ${p.id===who?'go':''}" data-who="${p.id}" style="flex:3 1 0;text-align:left">${h(nameOf(p.id))}${p.id===who?' (playing)':''}</button>${p.id===who?'':`<button class="btn" data-gone="${p.id}" style="flex:1 1 0">Remove</button>`}</div>`).join('')}
   <label for="pname" style="border:0;min-height:0">${h(nameOf(who))}’s name</label><input class="field" id="pname" maxlength="16" autocomplete="off" value="${h(people.find(p=>p.id===who).name)}">
   ${people.length<6?'<h3>Add someone</h3><input class="field" id="pnew" maxlength="16" autocomplete="off" placeholder="Their name" aria-label="New player’s name"><button class="btn go" data-do="join">Add and start</button>':''}<p id="said" role="status"></p>`],
@@ -726,7 +777,7 @@ const VIEWS={
   <div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<span>${d}</span>`).join('')}${'<i></i>'.repeat(lead)}${Array.from({length:n},(_,i)=>{const d=dt(month.slice(0,4),month.slice(5),i+1);return`<button data-open="d-${d}" class="${rec.days[d]?'done':''} ${d===t?'now':''}" ${d>t?'disabled':''} aria-label="${i+1} ${monthName(month)}${rec.days[d]?', cleared':''}">${i+1}</button>`}).join('')}</div>
   <p>${sealed(month)?'Every day cleared. The seal for '+monthName(month)+' is yours.':got+' of '+n+' days cleared. Clear them all to earn the month’s seal.'}</p><p class="soft">Red days are done. Tap any past day to fill it in. Boards get harder from Monday to Sunday. Only the current day’s board counts towards your streak.</p>`}],
  stats:['Stats',()=>{const seals=[...new Set(Object.keys(rec.days).map(d=>d.slice(0,7)))].filter(sealed).length,run=rec.last===day()||rec.last===day(-1)?rec.streak:0;
-  return`<div class="nums">${[[rec.wins,'boards cleared'],[rec.pairs,'pairs matched'],[rec.clean,'wins without hints or shuffles'],[rec.expert,'expert wins'],[rec.golds,'golden pairs'],[rec.run,'longest match run'],[run,'day streak'],[rec.top,'longest streak'],[Object.keys(rec.j).length+'/'+JN,'journey levels'],[Object.values(rec.s).reduce((a,v)=>a+(v&1)+(v>>1&1)+(v>>2&1),0)+'/'+JN*3,'seals'],[seals,seals===1?'monthly seal':'monthly seals'],[Object.keys(rec.weeks).length,'weekly boards']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')}</div>
+  return`<div class="nums">${[[rec.wins,'boards cleared'],[rec.pairs,'pairs matched'],[rec.clean,'wins without hints or shuffles'],[rec.expert,'expert wins'],[rec.golds,'golden pairs'],[rec.run,'longest match run'],[run,'day streak'],[rec.top,'longest streak'],[Object.keys(rec.j).length+'/'+JN,'journey levels'],[rec.e,'endless levels'],[Object.values(rec.s).reduce((a,v)=>a+(v&1)+(v>>1&1)+(v>>2&1),0)+'/'+JN*3,'seals'],[seals,seals===1?'monthly seal':'monthly seals'],[Object.keys(rec.weeks).length,'weekly boards']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')}</div>
   <h3>Best times</h3><dl class="rows">${BOARDS.map(b=>`<div><dt>${b.name}</dt><dd>${rec.best[b.id]?time(rec.best[b.id]):'Not cleared yet'}</dd></div>`).join('')}</dl><p class="soft">Zen boards are not counted. ${app?'Progress is saved on this phone, and in your phone’s Google backup if that is turned on.':'Everything is saved on this device only, so make a backup now and then.'}</p>`}],
  guide:['Tile guide',()=>{const one=(f,t)=>{const F=face(f);return`<div>${F.html.replace('<svg','<svg class="'+F.cls+'"')}${t||F.name}</div>`},suit=(s,h,t)=>`<h3>${h}</h3><p class="soft">${t}</p><div class="guide">${[1,2,3,4,5,6,7,8,9].map(n=>one(s+n,String(n))).join('')}</div>`;
   return suit('dot','Dots','Also called circles. They stand for coins.')+suit('bam','Bamboo','Sticks that stand for strings of coins. The one is traditionally a bird.')+suit('man','Characters','The top character is the number. The red one below means ten thousand.')
@@ -739,11 +790,11 @@ const VIEWS={
   return`<h3>Rules</h3>${seg('rules',[['traditional','Traditional'],['classic','Classic'],['relaxed','Relaxed']])}<p class="soft">${{traditional:'No undo and no shuffles. Run out of pairs and the level is over.',classic:'Undo as much as you like, with three shuffles for each board.',relaxed:'Undo and shuffle as much as you like.'}[opt.rules]} Hints are always there, unless you turn on expert mode. A change starts with your next deal. Zen and challenges are always relaxed.</p><h3>Table</h3>${seg('table',[['auto','By chapter'],['jade','Jade'],['rosewood','Rosewood'],['midnight','Midnight']])}<h3>Tiles</h3>${seg('tiles',[['ivory','Ivory'],['black','Black']])}${seg('set',[['classic','Standard'],['plain','Plain'],['painted','Painted']])}<h3>Buttons</h3>${seg('hand',[['right','Right-handed'],['left','Left-handed']])}<p class="soft">On a wide screen this chooses which side the buttons sit on. On a phone held upright it reverses their order.</p>
   <div>${sw('twist','Journey twists','Golden pairs, ice, lanterns, wind, dragon boards and more. Changes from the next deal')+sw('big','Large print','Bigger numbers and stronger contrast')+sw('dim','Dim blocked tiles')+sw('warn','Dead-end warning','Tells you when the board can no longer be cleared')+sw('expert','Expert mode','No hints, shuffles, warnings or auto-finish, whichever rules you choose')+(app?sw('buzz','Vibration','A small tap when tiles match'):'')+sw('snd','Sounds')+sw('music','Music','Slow plucked strings')}${app?`<label for="remind"><span>Daily reminder<br><span class="soft" style="font-weight:400">Only if you have not played the daily board</span></span><input type="checkbox" id="remind" ${app.reminder()?'checked':''}></label>${app.reminder()?`<label for="remindat">Remind me at<input class="field" style="width:130px" type="time" id="remindat" value="${app.reminder()}"></label>`:''}`:''}</div>${app?`<h3>About</h3><p class="soft">Tile &amp; Error ${esc(app.version())}</p><div class="row">${app.canUpdate()?'<button class="btn" data-do="check">Check for updates</button>':''}${NEWS[app.version()]?'<button class="btn" data-do="news">What’s new</button>':''}<button class="btn" data-do="report">Report a problem</button></div><p class="soft">Report a problem opens an email with your app version and phone model filled in. Nothing is sent until you press send.</p>`:''}`}]};
 function draw(v,keep){at=v;$('mh').textContent=VIEWS[v][0];$('view').innerHTML=VIEWS[v][1]();$('back').style.visibility=v==='home'?'hidden':'';if(!keep)$('menu').scrollTop=0;if(v==='backup')pack().then(c=>{if($('code'))$('code').value=c})}
-function menu(v='home'){month=day().slice(0,7);chap=isJ(g.id)?(B.n-1)/12|0:(Math.min(jnow(),JN)-1)/12|0;draw(v);if(!$('menu').open)$('menu').showModal();$('menu').scrollTop=0}
+function menu(v='home'){page=rec.e/12|0;month=day().slice(0,7);chap=isJ(g.id)?(B.n-1)/12|0:(Math.min(jnow(),JN)-1)/12|0;draw(v);if(!$('menu').open)$('menu').showModal();$('menu').scrollTop=0}
 function again(){while(g.h.length)back();if(g.gold)g.gold={k:g.gold.k,st:0};run=0;g.run=0;g.sec=g.hints=g.shuf=g.su=g.done=0;g.r=opt.rules;look();g.x=opt.expert?1:0;sel=-1;clearHint();paintAll();save();think();toast('Back to the start.')}
 $('view').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||busy)return;const d=b.dataset,shut=()=>$('menu').close();
   if(d.open){shut();open(d.open)}else if(d.go)draw(d.go);else if(d.chap){chap=+d.chap;draw(at,1)}else if(d.duel){shut();challenge('c-'+pick(SIZES[+d.duel][1])+'-'+(Math.random()*46656|0).toString(36))}
-  else if(d.do==='accept'){const r=readCode($('ccode').value);if(!r)$('said').textContent='That code does not look right. Check each letter and number.';else{shut();challenge(r.id,{sec:r.sec,name:r.name})}}else if(d.month){month=shift(month,+d.month);draw('calendar',1)}
+  else if(d.do==='accept'){const r=readCode($('ccode').value);if(!r)$('said').textContent='That code does not look right. Check each letter and number.';else{shut();challenge(r.id,{sec:r.sec,name:r.name})}}else if(d.page){page=+d.page;draw('road',1)}else if(d.month){month=shift(month,+d.month);draw('calendar',1)}
   else if(d.do==='again'){shut();again()}else if(d.who){shut();swap(+d.who)}else if(d.gone){if(b.dataset.sure){remove(+d.gone);draw('people',1)}else{b.dataset.sure=1;b.textContent='Delete all?';$('said').textContent='This deletes '+nameOf(+d.gone)+'’s progress for good. Tap again to do it.'}}
   else if(d.do==='join'){const n=$('pnew').value.trim();if(!n)$('said').textContent='Type a name first.';else{const id=Math.max(...people.map(p=>p.id))+1;people.push({id,name:n});shut();swap(id);opt.name=n.replace(/[^A-Za-z]/g,'').slice(0,12);store.set('opt',opt)}}
   else if(d.do==='zen'){shut();zen()}else if(d.do==='lesson'){shut();lesson()}
@@ -776,6 +827,7 @@ function merge(o){ /* Every value is checked, since a code could have been typed
   for(const[k,v]of Object.entries(obj(q.j)))if(+k>=1&&+k<=JN&&Number.isInteger(+k)&&num(v))rec.j[+k]=Math.max(rec.j[+k]||0,Math.min(2,num(v)));
   for(const k in rec.j)rec.s[k]=(rec.s[k]||0)|1|(rec.j[k]>1?2:0);for(const[k,v]of Object.entries(obj(q.s)))if(rec.j[k]&&num(v))rec.s[k]|=num(v)&7;
   for(const[k,v]of Object.entries(obj(q.gold)))if(+k>=1&&+k<=JN&&Number.isInteger(+k)&&v)rec.gold[+k]=1;
+  rec.e=Math.max(rec.e,Math.min(99999,num(q.e)));for(const[k,v]of Object.entries(obj(q.es)))if(/^[1-9]\d{0,4}$/.test(k)&&+k<=rec.e)rec.es[k]=(rec.es[k]||0)|num(v)&7;
   for(const s of['days','weeks'])for(const k in obj(q[s]))if(D8.test(k)&&k<=day())rec[s][k]=1;
   if(D8.test(q.last)&&q.last<=day()&&(q.last>rec.last||q.last===rec.last&&num(q.streak)>rec.streak)){rec.last=q.last;rec.streak=num(q.streak)}rec.top=Math.max(rec.top,rec.streak);
   const p=obj(o.opt),OK={rules:['traditional','classic','relaxed'],table:['auto','jade','rosewood','midnight'],tiles:['ivory','black'],set:['classic','plain','painted'],hand:['right','left']};

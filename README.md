@@ -2,7 +2,7 @@
 
 Traditional mahjong solitaire for Android, with no adverts, lives or coins. By Titan EJ Studios.
 
-A 120-level journey with picture scrolls to uncover, six classic boards, a daily board, a big board of the
+A 120-level journey with picture scrolls to uncover, an endless road of made-up-as-you-go levels, six classic boards, a daily board, a big board of the
 week, zen mode and family challenges. It plays fully offline.
 
 **Download:** get the latest APK from [Releases](../../releases/latest).

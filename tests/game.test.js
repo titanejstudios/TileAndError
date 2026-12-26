@@ -4,7 +4,7 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const page = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/index.html'), 'utf8');
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
 const logic = script.slice(script.indexOf('/* ---- Tiles:'), script.indexOf('/* ---- Game state'));
-const G = new Function('performance', logic + ';return{BOARDS,jboard,wboard,dealFor,jdeal,rngOf,mk,SEEDS,solver,DAYS,DSEED,CSEED,WSEED,WEEK1}')(performance);
+const G = new Function('performance', logic + ';return{BOARDS,jboard,wboard,dealFor,jdeal,rngOf,mk,SEEDS,solver,DAYS,DSEED,CSEED,WSEED,WEEK1,eboard,epick}')(performance);
 
 const isFree = (s, on, i) => !s[i].up.some(j => on[j]) && !(s[i].ice && s[i].ice.every(j => on[j])) && (!s[i].l.some(j => on[j]) || !s[i].r.some(j => on[j]));
 
@@ -49,6 +49,24 @@ test('every daily, classic and weekly deal can be cleared', () => {
     const d = new Date(Date.parse(G.WEEK1) + w * 6048e5).toISOString().slice(0, 10);
     clears(G.wboard(d), G.rngOf('w-' + d + ':' + s));
   });
+});
+
+test('the first 400 endless levels can be cleared, look right and are the same every time', () => {
+  const again = new Function('performance', logic + ';return{epick}')(performance), seen = new Set();
+  for (let n = 1; n <= 400; n++) {
+    const b = G.eboard(n), { o, s, flag } = G.epick(n, 0, true), on = new Uint8Array(s.length).fill(1);
+    assert.ok(b.s.length % 2 === 0 && b.s.length >= 58 && b.s.length <= 152, `Endless ${n} has ${b.s.length} tiles`);
+    for (const p of b.s) assert.ok(b.s.some(q => q.x === -p.x && q.y === p.y && q.z === p.z), `Endless ${n} is lopsided`);
+    for (const pair of o.ord) {
+      for (const i of pair) assert.ok(on[i] && isFree(s, on, i), `Endless ${n}`);
+      assert.strictEqual(G.mk(o[pair[0]]), G.mk(o[pair[1]]));
+      on[pair[0]] = on[pair[1]] = 0;
+    }
+    assert.ok(!on.some(Boolean));
+    seen.add(JSON.stringify(b.s.map(p => [p.x, p.y, p.z])));
+    if (n % 40 === 0) { const x = again.epick(n, 0, true); assert.deepStrictEqual([{ ...x.o }, x.flag], [{ ...o }, flag]); }
+  }
+  assert.ok(seen.size >= 395, `only ${seen.size} different layouts`);
 });
 
 test('every board has an even number of tiles and nothing floating', () => {

@@ -28,13 +28,14 @@ import androidx.webkit.WebViewCompat
 
 /**
  * Shows the game (assets/index.html) full screen. Everything the page asks of the phone goes
- * through [GameBridge]. The app has no internet permission, so nothing can load from outside.
+ * through [GameBridge]. The page itself can never go online: only the GitHub version's [Updater] does.
  */
 class MainActivity : ComponentActivity() {
 
     lateinit var web: WebView
         private set
     private lateinit var root: FrameLayout
+    private var updater: Updater? = null
     private var pageReady = false
     private var openDaily = false
     private var wantedReminder = ""
@@ -69,6 +70,7 @@ class MainActivity : ComponentActivity() {
 
         openDaily = intent?.getBooleanExtra(Reminder.EXTRA_DAILY, false) == true && savedInstanceState == null
         Reminder.schedule(this)
+        updater = Updater(this)
         startWeb()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -96,12 +98,13 @@ class MainActivity : ComponentActivity() {
             overScrollMode = WebView.OVER_SCROLL_NEVER
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.blockNetworkLoads = true
             settings.allowFileAccess = false
             settings.allowContentAccess = false
             settings.mediaPlaybackRequiresUserGesture = false
             // The game has its own large print setting, and its boards are sized to the screen.
             settings.textZoom = 100
-            addJavascriptInterface(GameBridge(this@MainActivity), "TileApp")
+            addJavascriptInterface(GameBridge(this@MainActivity, updater!!), "TileApp")
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                     assets.shouldInterceptRequest(request.url)
@@ -112,6 +115,7 @@ class MainActivity : ComponentActivity() {
 
                 override fun onPageFinished(view: WebView, url: String) {
                     pageReady = true
+                    updater?.checkDaily()
                     if (openDaily) {
                         openDaily = false
                         run("window.appDaily&&appDaily()")
@@ -159,6 +163,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        updater?.close()
         if (::web.isInitialized) {
             root.removeAllViews()
             web.destroy()

@@ -25,6 +25,16 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Two versions of the same app: the one on GitHub can update itself; Google Play updates its own.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") { dimension = "store" }
+        create("play") { dimension = "store" }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+
     // The release key comes from GitHub secrets (see docs/signing.md). It is never stored in the repo.
     val keyFile = System.getenv("TILE_KEYSTORE")
     if (!keyFile.isNullOrBlank()) {

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- There is deliberately no INTERNET permission: the whole game is inside the app. -->
+    <!-- No INTERNET permission here: the whole game is inside the app. The GitHub version adds it for updates
+         (src/github); the Google Play version never has it. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Only used if the player turns the daily reminder on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

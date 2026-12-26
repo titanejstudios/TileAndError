@@ -564,7 +564,7 @@ const RUN=[392,440,494,587,659,784,880,988,1175,1319];let run=0,runAt=0,runTop=0
 const lively=()=>isT(g.id)||isJ(g.id)||isE(g.id)||isD(g.id)||isW(g.id)||isC(g.id);
 function runUp(a,b){if(!lively())return;const t=performance.now();run=t-runAt<6000?run+1:1;runAt=t;runTop=Math.max(runTop,run);g.run=Math.max(g.run||0,run);
   if(run>1){const i=Math.min(run-1,RUN.length-1);setTimeout(()=>snd(run>4?[RUN[i],RUN[Math.max(0,i-2)]]:[RUN[i]],.3,.03),200)}
-  if(run>2){const e=document.createElement('b'),A=els[a],Z=els[b];e.className='runs';e.textContent='Run of '+run;e.style.cssText=`--r:${Math.min(run,12)};left:${Math.max(A.offsetWidth,Math.min($('board').offsetWidth||1e4,(A.offsetLeft+Z.offsetLeft)/2+A.offsetWidth/2))}px;top:${(A.offsetTop+Z.offsetTop)/2}px`;$('board').append(e);setTimeout(()=>e.remove(),1000)}}
+  if(run>2){const e=document.createElement('b'),A=els[a],Z=els[b];e.className='runs';e.textContent='Run of '+run;e.style.cssText=`--r:${Math.min(run,12)};left:${Math.max(A.offsetWidth,Math.min($('board').offsetWidth||1e4,(A.offsetLeft+Z.offsetLeft)/2+A.offsetWidth/2))}px;top:${isT(g.id)?A.offsetTop+A.offsetHeight*1.9:(A.offsetTop+Z.offsetTop)/2}px`;$('board').append(e);setTimeout(()=>e.remove(),1000)}}
 
 /* ---- Moves ---- */
 function pairsNow(a=on()){const by={},out=[];for(const i of live())if(free(GS,a,g.t[i][0]))(by[mk(g.t[i][1])]??=[]).push(i);

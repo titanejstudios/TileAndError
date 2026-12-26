@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Check the game (all 360 journey deals can be cleared)
+      - name: Check the game (every deal can be cleared)
         run: node --test tests/game.test.js
 
       - uses: actions/setup-java@v5

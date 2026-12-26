@@ -47,6 +47,10 @@ class GameTest {
         assertEquals("true", js("document.fonts.check('20px Marcellus')&&document.fonts.check('700 20px \"Noto Serif TC\"','\u842c')"))
         picture("1-lesson")
         js("document.querySelector('#tip button').click()")
+        waitFor("Play level 1", "document.querySelector('#name').textContent==='Level 1'")
+        js("document.querySelector('#tip button').click()")
+        js("document.querySelector('#boards').click()")
+        js("document.querySelector('[data-open=j-1]').click()")
         waitFor("board 1", "document.querySelector('#name').innerText.includes('First Light')")
         js("document.querySelector('#tip button').click()")
         Thread.sleep(500)
@@ -100,6 +104,28 @@ class GameTest {
         picture("6-turtle")
         js("appDaily()")
         waitFor("the daily board", "document.querySelector('#name').innerText.startsWith('Daily')")
+    }
+
+    @Test
+    fun clearsAPlayLevel() {
+        js("document.querySelector('#tip button').click()")
+        waitFor("Play level 1", "document.querySelector('#name').textContent==='Level 1'")
+        js("document.querySelector('#tip button').click()")
+        Thread.sleep(700)
+        val end = System.currentTimeMillis() + 120_000
+        var taps = 0
+        while (js("document.querySelector('#end').open") != "true") {
+            assertTrue("Play level 1 was not cleared in time", System.currentTimeMillis() < end)
+            js(
+                "(()=>{const f=[...document.querySelectorAll('#bar button')].find(b=>b.textContent==='Finish');if(f)return f.click();" +
+                    "document.querySelector('#hint').click();document.querySelectorAll('.hint').forEach(e=>e.click())})()"
+            )
+            Thread.sleep(450)
+            if (++taps == 6) picture("7-play")
+        }
+        assertTrue(js("document.querySelector('#eb').innerText").contains("Next: Level 2"))
+        assertTrue("play progress copied for backup", Progress.prefs(context).getString("rec", "")!!.contains("\"ps\":{\"1\":"))
+        picture("8-play-cleared")
     }
 
     @Test

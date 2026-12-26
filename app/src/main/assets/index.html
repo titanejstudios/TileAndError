@@ -480,7 +480,7 @@ function lesson(){clearHint();bar();g={id:'lesson',t:LES.s.map((p,i)=>[i,p.f,0])
 function tip(){if(!isL(g.id))return;const t=$('tip');
   if(step<STEPS.length){t.hidden=false;t.firstElementChild.textContent=STEPS[step][0];t.lastElementChild.textContent='Skip lesson';noting='';status();return fit()}
   g.done=1;t.hidden=true;snd([523,659,784]);show('green','You know it all','Match free pairs until the table is empty.','If you get stuck, hints, undos and shuffles never run out.',[[rec.wins||Object.keys(rec.j).length?'Back to my board':'Start the journey',leave],['Lesson again',lesson]])}
-const leave=()=>{const c=store.get('cur');open(c&&boardOf(c)?c:'j-1')};
+const leave=()=>{const c=store.get('cur');open(c&&boardOf(c)?c:'j-'+Math.min(jnow(),JN))};
 
 /* The first time a twist appears, a short note explains it */
 const TIPS={gold:['Golden pairs: at some point two matching tiles will glow. Match them with each other within three moves to win an extra detail for your picture scroll.',()=>g.gold],hid:['Face-down tiles turn over by themselves as soon as they are free.',()=>g.t.some(t=>t[3]===1)],lock:['Chained tiles are locked. Match the two golden keys to open them all.',()=>g.t.some(t=>t[3]===2)],boss:['This is a dragon board. Every pair of dragons you match clears two more pairs for you.',()=>g.boss]};
@@ -665,7 +665,7 @@ try{const wk='tae:g:w-'+weekOf();Object.keys(localStorage).filter(k=>k.startsWit
 try{Object.keys(localStorage).filter(k=>k.startsWith('tae:g:d-')&&k!=='tae:g:d-'+day()&&!mid(k.slice(6))).forEach(k=>localStorage.removeItem(k))}catch{}
 function start(d){
   const s=d&&d.g,cur=store.get('cur');let id=s?s.id:cur;
-  if(!id&&!s)id='j-1';if(!id||(isD(id)&&id!=='d-'+day()&&!s&&!mid(id))||isW(id)&&id!=='w-'+weekOf()||!boardOf(id))id='brew';
+  if(!id&&!s)id='j-'+Math.min(jnow(),JN);if(!id||(isD(id)&&id!=='d-'+day()&&!s&&!mid(id))||isW(id)&&id!=='w-'+weekOf()||!boardOf(id))id='brew';
   if(isL(id)||!cur&&!s&&!rec.wins)return lesson();open(id,0,s)}
 /* Called by the app: the back button (true when the game dealt with it), reminder changes and the reminder's tap */
 window.appBack=()=>{if($('end').open){$('end').close();if(isL(g.id))leave();else if(g.done)menu();return true}if($('menu').open){if(at==='home')$('menu').close();else draw('home');return true}if(V.s>1.01){zoom(1);return true}return false};

@@ -30,7 +30,7 @@ class GameTest {
         MainActivity.pageErrors.clear()
         Progress.prefs(context).edit().clear().commit()
         app = ActivityScenario.launch(MainActivity::class.java)
-        waitFor("the game to load", "document.querySelectorAll('.t').length>0||!!localStorage.getItem('tae:cur')")
+        waitFor("the game to load", "location.href.startsWith('https')&&!!window.appBack&&document.readyState==='complete'")
         Progress.prefs(context).edit().clear().commit()
         reloadEmpty()
     }
@@ -69,9 +69,10 @@ class GameTest {
 
         // A new phone: the web page's own storage is empty, but the backed-up copy is there.
         reloadEmpty()
-        waitFor("restored progress", "!!document.querySelector('#name').innerText")
+        waitFor("the next board after restoring", "document.querySelector('#name').innerText.includes('Plum Branch')")
         js("document.querySelector('#boards').click()")
         waitFor("the menu", "document.querySelector('#menu').open")
+        Thread.sleep(700)
         assertTrue(js("document.querySelector('#view').innerText").contains("Board 2 of 60"))
         picture("4-menu")
 
@@ -137,7 +138,5 @@ class GameTest {
     private fun picture(name: String) {
         val shot = instrumentation.uiAutomation.takeScreenshot() ?: return
         File(context.getExternalFilesDir(null), "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        val small = Bitmap.createScaledBitmap(shot.copy(Bitmap.Config.ARGB_8888, false), 400, 400 * shot.height / shot.width, true)
-        File(context.getExternalFilesDir(null), "$name.jpg").outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 60, it) }
     }
 }

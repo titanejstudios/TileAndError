@@ -547,7 +547,7 @@ function offer(now){if(!upd||!now&&(store.get('later')===day()||$('menu').open||
   const v=upd.version;show('green','Version '+v+' is ready','Your progress stays as it is.',upd.notes||'',[['Update',()=>{show('green','Updating','Downloading: 0%','',[['Hide',()=>{}]]);app.startUpdate()}],['Later',()=>{store.set('later',day());if(g.done)menu()}]]);$('end').classList.toggle('notes',!!upd.notes)}
 function news(v){show('plum','What’s new in '+v,'',NEWS[v].map(l=>'• '+l).join('\n'),[['Close',()=>{if(g.done)menu()}]]);$('end').classList.add('notes')}
 /* After an update, the note shows once. Someone new to the game never sees it */
-function greet(){const v=app.version(),was=rec.ver;if(was===v)return;rec.ver=v;store.set('rec',rec);if(was&&NEWS[v]&&!$('end').open&&!isL(g.id))news(v)}
+function greet(){const v=app.version(),was=rec.ver;if(was===v||was&&NEWS[v]&&($('end').open||isL(g.id)))return;rec.ver=v;store.set('rec',rec);if(was&&NEWS[v])news(v)}
 function show(pic,h,t,s,btns){$('epic').innerHTML=pic[0]==='<'?pic:face(pic).html;$('eh').textContent=h;$('et').textContent=t;$('es').textContent=s;$('es').hidden=!s;
   $('end').classList.remove('notes');$('et').hidden=!t;$('eb').innerHTML='';btns.forEach(([l,fn],i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' go');b.textContent=l;b.onclick=()=>{if(l.endsWith(' code'))return fn(b);$('end').close();fn()};$('eb').append(b)});if(!$('end').open)$('end').showModal()}
 function win(){

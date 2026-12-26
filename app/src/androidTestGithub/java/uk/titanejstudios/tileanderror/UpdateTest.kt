@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +33,11 @@ class UpdateTest {
 
     @Before
     fun clean() {
+        // Empty the page's own storage, which other tests may have filled, before setting up this one.
+        Updater.enabled = false
+        open()
+        js("localStorage.clear();Storage.prototype.setItem=()=>{}")
+        app.close()
         Progress.prefs(context).edit().clear().putString("rec", "{\"wins\":3,\"ver\":\"0.9.0\",\"met\":{\"gold\":1},\"j\":{\"1\":1}}").commit()
         context.getSharedPreferences("updates", 0).edit().clear().commit()
         Updater.enabled = true
@@ -79,9 +85,9 @@ class UpdateTest {
     @Test
     fun refusesADamagedDownload() {
         use(release("99.0.0", "0".repeat(64)))
+        upToDate()
         open()
-        js("document.querySelector('#end').open&&document.querySelector('#eb button').click();appUpdate('available','99.0.0','')")
-        waitFor("the pop-up", "document.querySelector('#eh').textContent.includes('99.0.0')")
+        waitFor("the pop-up", "document.querySelector('#end').open&&document.querySelector('#eh').textContent.includes('99.0.0 is ready')")
         js("document.querySelector('#eb button').click()")
         waitFor("the refusal", "document.querySelector('#et').textContent.includes('damaged')")
         app.close()
@@ -92,8 +98,7 @@ class UpdateTest {
     fun installsTheUpdate() {
         val sha = MessageDigest.getInstance("SHA-256").digest(newer.readBytes()).joinToString("") { "%02x".format(it) }
         use(release("99.0.0", sha))
-        // Already seen this version's news, so the update is offered straight away.
-        Progress.prefs(context).edit().putString("rec", "{\"wins\":3,\"ver\":\"${BuildConfig.VERSION_NAME}\",\"met\":{\"gold\":1},\"j\":{\"1\":1}}").commit()
+        upToDate()
         open()
         waitFor("the pop-up by itself", "document.querySelector('#end').open&&document.querySelector('#eh').textContent.includes('99.0.0 is ready')")
         Thread.sleep(700)
@@ -105,6 +110,11 @@ class UpdateTest {
         picture("9-confirm")
         yes.click()
         Thread.sleep(60_000)
+    }
+
+    /** As if this version's news has been seen, so an update is offered straight away. */
+    private fun upToDate() {
+        Progress.prefs(context).edit().putString("rec", "{\"wins\":3,\"ver\":\"${BuildConfig.VERSION_NAME}\",\"met\":{\"gold\":1},\"j\":{\"1\":1}}").commit()
     }
 
     private fun open() {
@@ -123,7 +133,9 @@ class UpdateTest {
     private fun waitFor(what: String, condition: String) {
         val end = System.currentTimeMillis() + 45_000
         while (js(condition) != "true") {
-            assertTrue("waited too long for $what. Dialog: ${js("document.querySelector('#end').open+document.querySelector('#end').innerText")}", System.currentTimeMillis() < end)
+            if (System.currentTimeMillis() > end) {
+                fail("waited too long for $what. Dialog: ${js("document.querySelector('#end')?.open+' '+document.querySelector('#end')?.innerText")}")
+            }
             Thread.sleep(200)
         }
     }

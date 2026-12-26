@@ -103,6 +103,27 @@ class GameTest {
     }
 
     @Test
+    fun clearsATrayLevel() {
+        js("document.querySelector('#tip button').click()")
+        js("document.querySelector('#boards').click()")
+        js("document.querySelector('[data-open=t-1]').click()")
+        waitFor("Tray 1", "document.querySelector('#name').innerText==='Tray 1'")
+        js("document.querySelector('#tip button').click()")
+        Thread.sleep(700)
+        val end = System.currentTimeMillis() + 120_000
+        var taps = 0
+        while (js("document.querySelector('#end').open") != "true") {
+            assertTrue("Tray 1 was not cleared in time", System.currentTimeMillis() < end)
+            js("document.querySelector('#hint').click();document.querySelectorAll('.hint').forEach(e=>e.click())")
+            Thread.sleep(500)
+            if (++taps == 5) picture("8-tray")
+        }
+        assertTrue(js("document.querySelector('#eb').innerText").contains("Next: Tray 2"))
+        assertTrue("tray progress copied for backup", Progress.prefs(context).getString("rec", "")!!.contains("\"ts\":{\"1\":"))
+        picture("9-tray-cleared")
+    }
+
+    @Test
     fun keepsPlayersApart() {
         js("document.querySelector('#tip button').click()")
         js("document.querySelector('#boards').click();document.querySelector('[data-go=people]').click()")

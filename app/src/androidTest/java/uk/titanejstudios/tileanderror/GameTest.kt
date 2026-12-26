@@ -31,9 +31,8 @@ class GameTest {
         Progress.prefs(context).edit().clear().commit()
         app = ActivityScenario.launch(MainActivity::class.java)
         waitFor("the game to load", "document.querySelectorAll('.t').length>0||!!localStorage.getItem('tae:cur')")
-        js("localStorage.clear()")
         Progress.prefs(context).edit().clear().commit()
-        reload()
+        reloadEmpty()
     }
 
     @After
@@ -44,7 +43,7 @@ class GameTest {
 
     @Test
     fun playsABoardAndRestoresProgress() {
-        waitFor("the lesson", "document.querySelector('#tip').innerText.includes('Skip lesson')")
+        waitFor("the lesson", "!document.querySelector('#tip').hidden&&document.querySelector('#left').innerText==='Lesson'")
         assertEquals("true", js("document.fonts.check('20px Marcellus')&&document.fonts.check('700 20px \"Noto Serif TC\"','\u842c')"))
         picture("1-lesson")
         js("document.querySelector('#tip button').click()")
@@ -69,8 +68,7 @@ class GameTest {
         assertTrue("progress copied for backup", Progress.prefs(context).getString("rec", "")!!.contains("\"j\":{\"1\":"))
 
         // A new phone: the web page's own storage is empty, but the backed-up copy is there.
-        js("localStorage.clear()")
-        reload()
+        reloadEmpty()
         waitFor("restored progress", "!!document.querySelector('#name').innerText")
         js("document.querySelector('#boards').click()")
         waitFor("the menu", "document.querySelector('#menu').open")
@@ -113,8 +111,9 @@ class GameTest {
         assertFalse(Progress.dailyDone(context, day.plusDays(1)))
     }
 
-    private fun reload() {
-        js("window.old=1;location.reload()")
+    /** Empties the page's own storage and starts it again. The page saves as it closes, so that is stopped first. */
+    private fun reloadEmpty() {
+        js("localStorage.clear();Storage.prototype.setItem=()=>{};window.old=1;location.reload()")
         waitFor("the page to reload", "!window.old&&!!window.appBack&&document.readyState==='complete'")
         Thread.sleep(500)
     }
@@ -138,5 +137,7 @@ class GameTest {
     private fun picture(name: String) {
         val shot = instrumentation.uiAutomation.takeScreenshot() ?: return
         File(context.getExternalFilesDir(null), "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val small = Bitmap.createScaledBitmap(shot.copy(Bitmap.Config.ARGB_8888, false), 400, 400 * shot.height / shot.width, true)
+        File(context.getExternalFilesDir(null), "$name.jpg").outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 60, it) }
     }
 }

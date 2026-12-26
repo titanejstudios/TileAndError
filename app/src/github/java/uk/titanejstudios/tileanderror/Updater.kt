@@ -9,6 +9,7 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
@@ -22,7 +23,7 @@ import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
- * Looks for a newer release on GitHub, at most once a day, and installs it if the player says yes.
+ * Looks for a newer release on GitHub each time the game opens, and installs it if the player says yes.
  * This is the only thing in the app that uses the internet.
  *
  * An update must come from this repo's releases, match the checksum GitHub lists, be this same app
@@ -40,7 +41,7 @@ class Updater(private val activity: MainActivity) {
 
     val supported: Boolean get() = enabled
 
-    private val prefs = activity.getSharedPreferences("updates", Context.MODE_PRIVATE)
+    private var lastCheck = 0L
     @Volatile private var found: Release? = null
     @Volatile private var busy = false
 
@@ -67,27 +68,21 @@ class Updater(private val activity: MainActivity) {
 
     fun close() = activity.unregisterReceiver(status)
 
-    /** Called when the game opens. Quiet if there is nothing new or no connection. */
-    fun checkDaily() {
-        if (!enabled) return
-        val now = System.currentTimeMillis()
-        val last = prefs.getLong("checked", 0)
-        if (now - last in 0 until DAY) {
-            // Already looked today: remember what was found without going online again.
-            prefs.getString("release", null)?.let { json -> runCatching { parse(json) }.getOrNull()?.let(::offer) }
-        } else {
-            check()
-        }
+    /** Called each time the game opens. Quiet if there is nothing new or no connection. */
+    fun checkOnOpen() = check()
+
+    /** Called when the player comes back to the game while it is still running. */
+    fun checkOnReturn() {
+        if (SystemClock.elapsedRealtime() - lastCheck > AWAY) check()
     }
 
     fun check() {
         if (!enabled || busy) return
         busy = true
+        lastCheck = SystemClock.elapsedRealtime()
         thread(name = "update check") {
             try {
-                val json = source.latest()
-                val release = parse(json)
-                prefs.edit().putLong("checked", System.currentTimeMillis()).putString("release", json).apply()
+                val release = parse(source.latest())
                 if (release == null || !offer(release)) tell("none")
             } catch (e: Exception) {
                 Log.i(TAG, "Update check: $e")
@@ -208,7 +203,7 @@ class Updater(private val activity: MainActivity) {
 
     companion object {
         private const val TAG = MainActivity.TAG
-        private const val DAY = 20 * 60 * 60 * 1000L
+        private const val AWAY = 30 * 60 * 1000L
         private const val MOST_BYTES = 100L * 1024 * 1024
         private const val REPO = "titanejstudios/TileAndError"
 

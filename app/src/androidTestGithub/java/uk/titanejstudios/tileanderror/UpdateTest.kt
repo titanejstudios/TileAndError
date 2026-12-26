@@ -17,6 +17,7 @@ import java.io.InputStream
 import java.security.MessageDigest
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The update pop-up, using a newer build that tests/phone.sh leaves on the phone in place of GitHub. */
 @RunWith(AndroidJUnit4::class)
@@ -34,7 +35,6 @@ class UpdateTest {
         js("localStorage.clear();Storage.prototype.setItem=()=>{}")
         app.close()
         Progress.prefs(context).edit().clear().putString("rec", "{\"wins\":3,\"ver\":\"0.9.0\",\"met\":{\"gold\":1},\"j\":{\"1\":1}}").commit()
-        context.getSharedPreferences("updates", 0).edit().clear().commit()
         Updater.enabled = true
     }
 
@@ -75,6 +75,23 @@ class UpdateTest {
         js("document.querySelector('#boards').click();document.querySelector('[data-go=settings]').click();document.querySelector('[data-do=check]').click()")
         waitFor("up to date message", "document.querySelector('#toast').textContent.includes('latest version')")
         app.close()
+    }
+
+    @Test
+    fun checksEveryTimeItOpens() {
+        val checks = AtomicInteger()
+        Updater.source = object : Updater.Source {
+            override fun latest(): String { checks.incrementAndGet(); return release("0.0.1", null) }
+            override fun open(url: String): InputStream = newer.inputStream()
+        }
+        upToDate()
+        for (times in 1..3) {
+            open()
+            Thread.sleep(1500)
+            assertEquals("checks after opening $times times", times, checks.get())
+            assertEquals("nothing pops up", "false", js("document.querySelector('#end').open"))
+            app.close()
+        }
     }
 
     @Test

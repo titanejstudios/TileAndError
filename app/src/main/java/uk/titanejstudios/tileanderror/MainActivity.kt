@@ -115,7 +115,7 @@ class MainActivity : ComponentActivity() {
 
                 override fun onPageFinished(view: WebView, url: String) {
                     pageReady = true
-                    updater?.checkDaily()
+                    updater?.checkOnOpen()
                     if (openDaily) {
                         openDaily = false
                         run("window.appDaily&&appDaily()")
@@ -155,6 +155,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (::web.isInitialized) web.onResume()
+        if (pageReady) updater?.checkOnReturn()
     }
 
     override fun onPause() {

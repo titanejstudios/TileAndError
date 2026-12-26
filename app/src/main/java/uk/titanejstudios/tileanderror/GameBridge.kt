@@ -1,17 +1,21 @@
 package uk.titanejstudios.tileanderror
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.webkit.JavascriptInterface
+import android.widget.Toast
+import androidx.webkit.WebViewCompat
 
 /** What the game can ask the phone to do. The page sees it as `window.TileApp`. */
-class GameBridge(private val activity: MainActivity) {
+class GameBridge(private val activity: MainActivity, private val updater: Updater) {
 
     private val progress = Progress.prefs(activity)
 
@@ -67,6 +71,33 @@ class GameBridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun setReminder(time: String) = activity.runOnUiThread { activity.setReminder(time) }
+
+    @JavascriptInterface
+    fun version(): String = BuildConfig.VERSION_NAME
+
+    @JavascriptInterface
+    fun canUpdate(): Boolean = updater.supported
+
+    @JavascriptInterface
+    fun checkUpdate() = updater.check()
+
+    @JavascriptInterface
+    fun startUpdate() = updater.install()
+
+    /** Opens an email to the studio with the useful details filled in. Nothing is sent until the player sends it. */
+    @JavascriptInterface
+    fun report() = activity.runOnUiThread {
+        val webView = WebViewCompat.getCurrentWebViewPackage(activity)?.versionName ?: "unknown"
+        val details = "\n\n\nWhat happened, and which board were you on?\n\n\n---\n" +
+            "Tile & Error ${BuildConfig.VERSION_NAME} (${BuildConfig.FLAVOR})\n" +
+            "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, WebView $webView"
+        val uri = "mailto:Titanejstudios@proton.com?subject=" + Uri.encode("Tile & Error: a problem") + "&body=" + Uri.encode(details.trimStart())
+        try {
+            activity.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(uri)))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(activity, R.string.no_email, Toast.LENGTH_LONG).show()
+        }
+    }
 
     @JavascriptInterface
     fun tint(rgb: Int) = activity.runOnUiThread { activity.tint(rgb or 0xFF000000.toInt()) }

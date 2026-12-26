@@ -4,7 +4,7 @@ const test = require('node:test'), assert = require('node:assert'), fs = require
 const page = fs.readFileSync(path.join(__dirname, '../app/src/main/assets/index.html'), 'utf8');
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
 const logic = script.slice(script.indexOf('/* ---- Tiles:'), script.indexOf('/* ---- Game state'));
-const G = new Function('performance', logic + ';return{BOARDS,jboard,wboard,dealFor,jdeal,rngOf,mk,SEEDS,solver}')(performance);
+const G = new Function('performance', logic + ';return{BOARDS,jboard,wboard,dealFor,jdeal,rngOf,mk,SEEDS,solver,DAYS,DSEED,CSEED,WSEED,WEEK1}')(performance);
 
 const isFree = (s, on, i) => !s[i].up.some(j => on[j]) && (!s[i].l.some(j => on[j]) || !s[i].r.some(j => on[j]));
 
@@ -28,6 +28,27 @@ test('every journey deal can be cleared, twists included', () => {
     assert.ok(!on.some(Boolean)); deals++;
   }
   assert.strictEqual(deals, 360);
+});
+
+const clears = (b, r) => {
+  const o = G.dealFor(b, r), on = new Uint8Array(b.s.length).fill(1);
+  for (const pair of o.ord) {
+    for (const i of pair) assert.ok(on[i] && isFree(b.s, on, i), b.name);
+    assert.strictEqual(G.mk(o[pair[0]]), G.mk(o[pair[1]]));
+    on[pair[0]] = on[pair[1]] = 0;
+  }
+  assert.ok(!on.some(Boolean), b.name);
+};
+
+test('every daily, classic and weekly deal can be cleared', () => {
+  const board = n => n <= 60 ? G.jboard(n) : G.BOARDS[n - 61];
+  assert.deepStrictEqual(G.DAYS.flat().sort((a, b) => a - b), Array.from({ length: 66 }, (_, i) => i + 1), 'daily uses every board once');
+  for (const n of G.DAYS.flat()) for (const s of G.DSEED[n]) clears(board(n), G.rngOf('d' + n + ':' + s));
+  for (const b of G.BOARDS) for (const s of G.CSEED[b.id].split(',')) clears(b, G.rngOf('c' + b.id + ':' + s));
+  G.WSEED.forEach((s, w) => {
+    const d = new Date(Date.parse(G.WEEK1) + w * 6048e5).toISOString().slice(0, 10);
+    clears(G.wboard(d), G.rngOf('w-' + d + ':' + s));
+  });
 });
 
 test('every board has an even number of tiles and nothing floating', () => {

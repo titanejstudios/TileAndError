@@ -6,4 +6,5 @@
     <string name="reminder_text">Tap to play</string>
     <string name="webview_old">Tile &amp; Error needs a newer version of Android System WebView, the part of Android that draws the game.\n\nUpdate it in the Play Store, then open the game again.</string>
     <string name="webview_update">Update</string>
+    <string name="no_email">No email app found. You can write to Titanejstudios@proton.com</string>
 </resources>

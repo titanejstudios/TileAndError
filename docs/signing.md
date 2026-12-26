@@ -43,4 +43,8 @@ If you gave the key its own password, also add it as `KEY_PASSWORD`.
 Merge a pull request with a version in its title, such as `v1.0.0: ...`. About 20 minutes later the
 APK is on the repo's **Releases** page.
 
+The `.aab` file on the same page is for Google Play. Play re-signs apps with its own key by default, so someone
+moving from the GitHub version to the Play version has to uninstall first: they should copy their code from
+**Menu > Backup** before they do.
+
 Already merged? Open **Actions > Release on merge**, choose the failed run, then **Re-run jobs**.

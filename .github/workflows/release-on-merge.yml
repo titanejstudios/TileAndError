@@ -41,5 +41,6 @@ jobs:
             tag -a "$ver" -F notes.md "$GITHUB_SHA"
           git push origin "$ver"
           # Tags pushed from here don't start other workflows by themselves, so start the build on it.
-          gh workflow run build.yml --ref "$ver"
+          # The full name matters: a branch called the same as the version would be built instead.
+          gh workflow run build.yml --ref "refs/tags/$ver"
           echo "Started the $ver release build"

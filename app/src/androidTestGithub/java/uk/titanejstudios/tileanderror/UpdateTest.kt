@@ -34,6 +34,8 @@ class UpdateTest {
         open()
         js("localStorage.clear();Storage.prototype.setItem=()=>{}")
         app.close()
+        // Let anything the page was still saving land first, so it can't overwrite this test's progress.
+        Thread.sleep(1_500)
         Progress.prefs(context).edit().clear().putString("rec", "{\"wins\":3,\"ver\":\"0.9.0\",\"met\":{\"gold\":1},\"j\":{\"1\":1}}").commit()
         Updater.enabled = true
     }

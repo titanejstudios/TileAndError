@@ -52,6 +52,8 @@ class GameTest {
         Thread.sleep(500)
         picture("2-board")
 
+        assertEquals("traditional rules have no undo or shuffle", "true", js("document.querySelector('#undo').hidden&&document.querySelector('#shuffle').hidden"))
+
         // Clear the board with hints, as a player would.
         val end = System.currentTimeMillis() + 120_000
         while (js("document.querySelector('#end').open") != "true") {
